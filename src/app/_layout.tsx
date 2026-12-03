@@ -2,7 +2,9 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+
 import { AuthProvider } from '../providers/AuthProvider';
+import AuthGuard from '../components/auth/AuthGuard';
 
 import {
   useFonts,
@@ -37,15 +39,17 @@ export default function RootLayout() {
       <AuthProvider>
         <StatusBar style="dark" />
 
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: {
-              backgroundColor: COLORS.background,
-            },
-            animation: 'slide_from_right',
-          }}
-        />
+        <AuthGuard>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: {
+                backgroundColor: COLORS.background,
+              },
+              animation: 'slide_from_right',
+            }}
+          />
+        </AuthGuard>
       </AuthProvider>
     </SafeAreaProvider>
   );

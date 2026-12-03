@@ -37,7 +37,7 @@ import { isValidEmail } from '../utils/validation';
 
 import {
   startPasswordRecovery,
-  clearPasswordRecovery,
+  preparePasswordRecovery,
 } from '../utils/password-recovery';
 
 const PRIMARY = '#167D57';
@@ -112,7 +112,7 @@ export default function VerifyResetOtpScreen() {
     try {
       setLoading(true);
 
-      clearPasswordRecovery();
+      await preparePasswordRecovery();
 
       const data =
         await authService.verifyRecoveryOtp(

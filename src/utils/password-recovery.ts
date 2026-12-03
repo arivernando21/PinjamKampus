@@ -1,4 +1,8 @@
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const RECOVERY_KEY = 'pinjamkampus:password-recovery';
+
 type RecoveryState = {
   userId: string;
   accessToken: string;
@@ -6,6 +10,10 @@ type RecoveryState = {
 };
 
 let recoveryState: RecoveryState | null = null;
+
+export async function preparePasswordRecovery() {
+  await AsyncStorage.setItem(RECOVERY_KEY, 'pending');
+}
 
 export function startPasswordRecovery(
   userId: string,
@@ -30,6 +38,14 @@ export function isPasswordRecoveryValid(
   );
 }
 
-export function clearPasswordRecovery() {
+export async function hasPendingPasswordRecovery() {
+  const value = await AsyncStorage.getItem(RECOVERY_KEY);
+
+  return value !== null;
+}
+
+export async function clearPasswordRecovery() {
   recoveryState = null;
+
+  await AsyncStorage.removeItem(RECOVERY_KEY);
 }

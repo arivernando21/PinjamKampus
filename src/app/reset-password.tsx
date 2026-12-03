@@ -1,105 +1,96 @@
-
-import { useState } from 'react';
-
-import {
-  ActivityIndicator,
-  BackHandler,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
-
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, useFocusEffect } from 'expo-router';
-import { useCallback } from 'react';
+import { useState } from "react";
 
 import {
-  LockKeyhole,
-  Eye,
-  EyeOff,
-  CheckCircle2,
-  Circle,
-  ShieldCheck,
-} from 'lucide-react-native';
+    ActivityIndicator,
+    BackHandler,
+    KeyboardAvoidingView,
+    Platform,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
+} from "react-native";
 
-import Logo from '../components/branding/Logo';
-import { authService } from '../services/auth.service';
-import { useAuth } from '../providers/AuthProvider';
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import {
-  isPasswordRecoveryValid,
-  clearPasswordRecovery,
-} from '../utils/password-recovery';
+    CheckCircle2,
+    Circle,
+    Eye,
+    EyeOff,
+    LockKeyhole,
+    ShieldCheck,
+} from "lucide-react-native";
 
-const PRIMARY = '#167D57';
-const BACKGROUND = '#F7F9F3';
-const TEXT = '#192D24';
-const MUTED = '#64748B';
+import Logo from "../components/branding/Logo";
+import { useAuth } from "../providers/AuthProvider";
+import { authService } from "../services/auth.service";
+
+import {
+    clearPasswordRecovery,
+    isPasswordRecoveryValid,
+} from "../utils/password-recovery";
+
+const PRIMARY = "#167D57";
+const BACKGROUND = "#F7F9F3";
+const TEXT = "#192D24";
+const MUTED = "#64748B";
 
 export default function ResetPasswordScreen() {
   const router = useRouter();
   const { session, isLoading } = useAuth();
 
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
   const [passwordUpdated, setPasswordUpdated] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState("");
 
   const requirements = [
     {
-      label: 'Minimal 8 karakter',
+      label: "Minimal 8 karakter",
       valid: password.length >= 8,
     },
     {
-      label: 'Memiliki huruf kapital dan kecil',
+      label: "Memiliki huruf kapital dan kecil",
       valid: /[A-Z]/.test(password) && /[a-z]/.test(password),
     },
     {
-      label: 'Memiliki angka',
+      label: "Memiliki angka",
       valid: /[0-9]/.test(password),
     },
     {
-      label: 'Konfirmasi kata sandi cocok',
-      valid:
-        password.length > 0 &&
-        password === confirmPassword,
+      label: "Konfirmasi kata sandi cocok",
+      valid: password.length > 0 && password === confirmPassword,
     },
   ];
 
-  const allValid = requirements.every(
-    (item) => item.valid
-  );
+  const allValid = requirements.every((item) => item.valid);
 
   const recoveryValid =
-    !!session &&
-    isPasswordRecoveryValid(
-      session.user.id,
-      session.access_token
-    );
+    !!session && isPasswordRecoveryValid(session.user.id, session.access_token);
 
   useFocusEffect(
     useCallback(() => {
       const subscription = BackHandler.addEventListener(
-        'hardwareBackPress',
-        () => true
+        "hardwareBackPress",
+        () => true,
       );
 
       return () => subscription.remove();
-    }, [])
+    }, []),
   );
 
   async function finishRecovery() {
     await authService.logout();
-    clearPasswordRecovery();
-    router.replace('/password-reset-success');
+    await clearPasswordRecovery();
+    router.replace("/password-reset-success");
   }
 
   async function handleCancel() {
@@ -107,16 +98,14 @@ export default function ResetPasswordScreen() {
 
     try {
       setLoading(true);
-      setErrorMessage('');
+      setErrorMessage("");
 
       await authService.logout();
-      clearPasswordRecovery();
+      await clearPasswordRecovery();
 
-      router.replace('/login');
+      router.replace("/login");
     } catch {
-      setErrorMessage(
-        'Gagal mengakhiri session. Silakan coba lagi.'
-      );
+      setErrorMessage("Gagal mengakhiri session. Silakan coba lagi.");
     } finally {
       setLoading(false);
     }
@@ -125,7 +114,7 @@ export default function ResetPasswordScreen() {
   async function handleResetPassword() {
     if (loading) return;
 
-    setErrorMessage('');
+    setErrorMessage("");
 
     try {
       setLoading(true);
@@ -136,24 +125,21 @@ export default function ResetPasswordScreen() {
       }
 
       if (!allValid) {
-        setErrorMessage(
-          'Pastikan semua persyaratan kata sandi terpenuhi.'
-        );
+        setErrorMessage("Pastikan semua persyaratan kata sandi terpenuhi.");
         return;
       }
 
-      const currentSession =
-        await authService.getSession();
+      const currentSession = await authService.getSession();
 
       if (
         !currentSession ||
         !isPasswordRecoveryValid(
           currentSession.user.id,
-          currentSession.access_token
+          currentSession.access_token,
         )
       ) {
         setErrorMessage(
-          'Session pemulihan sudah tidak valid. Ulangi proses pemulihan.'
+          "Session pemulihan sudah tidak valid. Ulangi proses pemulihan.",
         );
         return;
       }
@@ -161,33 +147,26 @@ export default function ResetPasswordScreen() {
       await authService.resetPassword(password);
 
       setPasswordUpdated(true);
-      setPassword('');
-      setConfirmPassword('');
+      setPassword("");
+      setConfirmPassword("");
 
       await finishRecovery();
-
     } catch (error: unknown) {
       const authError = error as {
         code?: string;
       };
 
       switch (authError?.code) {
-        case 'same_password':
-          setErrorMessage(
-            'Gunakan kata sandi yang berbeda dari sebelumnya.'
-          );
+        case "same_password":
+          setErrorMessage("Gunakan kata sandi yang berbeda dari sebelumnya.");
           break;
 
-        case 'weak_password':
-          setErrorMessage(
-            'Kata sandi belum memenuhi persyaratan keamanan.'
-          );
+        case "weak_password":
+          setErrorMessage("Kata sandi belum memenuhi persyaratan keamanan.");
           break;
 
         default:
-          setErrorMessage(
-            'Proses belum selesai. Silakan coba lagi.'
-          );
+          setErrorMessage("Proses belum selesai. Silakan coba lagi.");
       }
     } finally {
       setLoading(false);
@@ -197,10 +176,7 @@ export default function ResetPasswordScreen() {
   if (isLoading) {
     return (
       <SafeAreaView style={styles.centered}>
-        <ActivityIndicator
-          size="large"
-          color={PRIMARY}
-        />
+        <ActivityIndicator size="large" color={PRIMARY} />
       </SafeAreaView>
     );
   }
@@ -210,28 +186,17 @@ export default function ResetPasswordScreen() {
       <SafeAreaView style={styles.centered}>
         <ShieldCheck size={64} color={PRIMARY} />
 
-        <Text style={styles.title}>
-          Session pemulihan tidak valid
-        </Text>
+        <Text style={styles.title}>Session pemulihan tidak valid</Text>
 
         <Text style={styles.subtitle}>
-          Silakan ulangi proses pemulihan kata sandi
-          untuk menjaga keamanan akunmu.
+          Silakan ulangi proses pemulihan kata sandi untuk menjaga keamanan
+          akunmu.
         </Text>
 
-        {!!errorMessage && (
-          <Text style={styles.errorText}>
-            {errorMessage}
-          </Text>
-        )}
+        {!!errorMessage && <Text style={styles.errorText}>{errorMessage}</Text>}
 
-        <Pressable
-          style={styles.submitButton}
-          onPress={handleCancel}
-        >
-          <Text style={styles.submitText}>
-            Kembali ke halaman masuk
-          </Text>
+        <Pressable style={styles.submitButton} onPress={handleCancel}>
+          <Text style={styles.submitText}>Kembali ke halaman masuk</Text>
         </Pressable>
       </SafeAreaView>
     );
@@ -241,11 +206,7 @@ export default function ResetPasswordScreen() {
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={
-          Platform.OS === 'ios'
-            ? 'padding'
-            : undefined
-        }
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView
           contentContainerStyle={styles.content}
@@ -260,18 +221,13 @@ export default function ResetPasswordScreen() {
             <LockKeyhole size={48} color={PRIMARY} />
           </View>
 
-          <Text style={styles.title}>
-            Kata sandi baru
-          </Text>
+          <Text style={styles.title}>Kata sandi baru</Text>
 
           <Text style={styles.subtitle}>
-            Buat kata sandi yang kuat untuk melindungi
-            akun PinjamKampus kamu.
+            Buat kata sandi yang kuat untuk melindungi akun PinjamKampus kamu.
           </Text>
 
-          <Text style={styles.label}>
-            Kata sandi baru
-          </Text>
+          <Text style={styles.label}>Kata sandi baru</Text>
 
           <View style={styles.inputContainer}>
             <LockKeyhole size={20} color={MUTED} />
@@ -291,9 +247,7 @@ export default function ResetPasswordScreen() {
 
             <Pressable
               hitSlop={10}
-              onPress={() =>
-                setShowPassword(!showPassword)
-              }
+              onPress={() => setShowPassword(!showPassword)}
               accessibilityLabel="Tampilkan atau sembunyikan kata sandi"
             >
               {showPassword ? (
@@ -304,9 +258,7 @@ export default function ResetPasswordScreen() {
             </Pressable>
           </View>
 
-          <Text style={styles.label}>
-            Konfirmasi kata sandi
-          </Text>
+          <Text style={styles.label}>Konfirmasi kata sandi</Text>
 
           <View style={styles.inputContainer}>
             <LockKeyhole size={20} color={MUTED} />
@@ -326,9 +278,7 @@ export default function ResetPasswordScreen() {
 
             <Pressable
               hitSlop={10}
-              onPress={() =>
-                setShowConfirm(!showConfirm)
-              }
+              onPress={() => setShowConfirm(!showConfirm)}
               accessibilityLabel="Tampilkan atau sembunyikan konfirmasi kata sandi"
             >
               {showConfirm ? (
@@ -346,15 +296,9 @@ export default function ResetPasswordScreen() {
               </Text>
 
               {requirements.map((item) => (
-                <View
-                  key={item.label}
-                  style={styles.requirementRow}
-                >
+                <View key={item.label} style={styles.requirementRow}>
                   {item.valid ? (
-                    <CheckCircle2
-                      size={17}
-                      color={PRIMARY}
-                    />
+                    <CheckCircle2 size={17} color={PRIMARY} />
                   ) : (
                     <Circle size={17} color={MUTED} />
                   )}
@@ -377,25 +321,20 @@ export default function ResetPasswordScreen() {
           {passwordUpdated && (
             <View style={styles.requirementBox}>
               <Text style={styles.requirementTitle}>
-                Kata sandi sudah diperbarui.
-                Selesaikan proses keluar dari session.
+                Kata sandi sudah diperbarui. Selesaikan proses keluar dari
+                session.
               </Text>
             </View>
           )}
 
           {!!errorMessage && (
             <View style={styles.errorBox}>
-              <Text style={styles.errorText}>
-                {errorMessage}
-              </Text>
+              <Text style={styles.errorText}>{errorMessage}</Text>
             </View>
           )}
 
           <Pressable
-            style={[
-              styles.submitButton,
-              loading && { opacity: 0.65 },
-            ]}
+            style={[styles.submitButton, loading && { opacity: 0.65 }]}
             disabled={loading}
             onPress={handleResetPassword}
           >
@@ -403,9 +342,7 @@ export default function ResetPasswordScreen() {
               <ActivityIndicator color="#FFFFFF" />
             ) : (
               <Text style={styles.submitText}>
-                {passwordUpdated
-                  ? 'Selesaikan proses'
-                  : 'Simpan kata sandi'}
+                {passwordUpdated ? "Selesaikan proses" : "Simpan kata sandi"}
               </Text>
             )}
           </Pressable>
@@ -417,14 +354,12 @@ export default function ResetPasswordScreen() {
           >
             <Text style={styles.cancelText}>
               {passwordUpdated
-                ? 'Kembali ke halaman masuk'
-                : 'Batalkan pemulihan'}
+                ? "Kembali ke halaman masuk"
+                : "Batalkan pemulihan"}
             </Text>
           </Pressable>
 
-          <Text style={styles.footer}>
-            Temukan. Pinjam. Berbagi.
-          </Text>
+          <Text style={styles.footer}>Temukan. Pinjam. Berbagi.</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -440,8 +375,8 @@ const styles = StyleSheet.create({
   centered: {
     flex: 1,
     backgroundColor: BACKGROUND,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     padding: 24,
     gap: 20,
   },
@@ -454,7 +389,7 @@ const styles = StyleSheet.create({
   },
 
   branding: {
-    alignItems: 'flex-start',
+    alignItems: "flex-start",
     marginBottom: 28,
   },
 
@@ -462,22 +397,22 @@ const styles = StyleSheet.create({
     width: 110,
     height: 110,
     borderRadius: 28,
-    backgroundColor: '#DDF4A5',
-    alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#DDF4A5",
+    alignSelf: "center",
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: 28,
   },
 
   title: {
-    fontFamily: 'PlusJakartaSans_800ExtraBold',
+    fontFamily: "PlusJakartaSans_800ExtraBold",
     fontSize: 30,
     lineHeight: 40,
     color: TEXT,
   },
 
   subtitle: {
-    fontFamily: 'PlusJakartaSans_400Regular',
+    fontFamily: "PlusJakartaSans_400Regular",
     fontSize: 14,
     lineHeight: 23,
     color: MUTED,
@@ -486,18 +421,18 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    fontFamily: 'PlusJakartaSans_600SemiBold',
+    fontFamily: "PlusJakartaSans_600SemiBold",
     fontSize: 13,
     color: TEXT,
     marginBottom: 8,
   },
 
   inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: '#D6E1D7',
+    borderColor: "#D6E1D7",
     borderRadius: 14,
     minHeight: 54,
     paddingHorizontal: 14,
@@ -507,14 +442,14 @@ const styles = StyleSheet.create({
 
   input: {
     flex: 1,
-    fontFamily: 'PlusJakartaSans_400Regular',
+    fontFamily: "PlusJakartaSans_400Regular",
     fontSize: 14,
     color: TEXT,
     paddingVertical: 14,
   },
 
   requirementBox: {
-    backgroundColor: '#E7F0E5',
+    backgroundColor: "#E7F0E5",
     padding: 16,
     borderRadius: 14,
     gap: 10,
@@ -522,70 +457,70 @@ const styles = StyleSheet.create({
   },
 
   requirementTitle: {
-    fontFamily: 'PlusJakartaSans_700Bold',
+    fontFamily: "PlusJakartaSans_700Bold",
     fontSize: 13,
     color: PRIMARY,
     marginBottom: 4,
   },
 
   requirementRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 10,
   },
 
   requirementText: {
     flex: 1,
-    fontFamily: 'PlusJakartaSans_500Medium',
+    fontFamily: "PlusJakartaSans_500Medium",
     fontSize: 12,
     color: MUTED,
   },
 
   errorBox: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: "#FEE2E2",
     borderRadius: 10,
     padding: 12,
     marginBottom: 16,
   },
 
   errorText: {
-    fontFamily: 'PlusJakartaSans_500Medium',
+    fontFamily: "PlusJakartaSans_500Medium",
     fontSize: 12,
     lineHeight: 19,
-    color: '#B91C1C',
+    color: "#B91C1C",
   },
 
   submitButton: {
-    width: '100%',
+    width: "100%",
     minHeight: 54,
     backgroundColor: PRIMARY,
     borderRadius: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   submitText: {
-    fontFamily: 'PlusJakartaSans_700Bold',
+    fontFamily: "PlusJakartaSans_700Bold",
     fontSize: 15,
-    color: '#FFFFFF',
+    color: "#FFFFFF",
   },
 
   cancelButton: {
-    alignItems: 'center',
+    alignItems: "center",
     paddingVertical: 20,
   },
 
   cancelText: {
-    fontFamily: 'PlusJakartaSans_600SemiBold',
+    fontFamily: "PlusJakartaSans_600SemiBold",
     fontSize: 13,
     color: PRIMARY,
   },
 
   footer: {
-    fontFamily: 'PlusJakartaSans_400Regular',
+    fontFamily: "PlusJakartaSans_400Regular",
     fontSize: 12,
     color: MUTED,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: 12,
   },
 });

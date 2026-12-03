@@ -1,6 +1,7 @@
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { ArrowRight } from "lucide-react-native";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useAuth } from "../providers/AuthProvider";
 
 import Logo from "../components/branding/Logo";
 import WelcomeIllustration from "../components/branding/WelcomeIllustration";
@@ -13,6 +14,19 @@ import { FONTS } from "../constants/typography";
 
 export default function WelcomeScreen() {
   const router = useRouter();
+
+  const { isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator
+          size="large"
+          color={COLORS.primary}
+        />
+      </View>
+    );
+  }
 
   return (
     <Screen>
@@ -169,5 +183,12 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: COLORS.textSecondary,
     textAlign: "center",
+  },
+
+  loadingContainer: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+    justifyContent: "center",
+    alignItems: "center",
   },
 });

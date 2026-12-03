@@ -28,9 +28,7 @@ export const authService = {
       },
     });
 
-    if (error) {
-      throw error;
-    }
+    if (error) throw error;
 
     return data;
   },
@@ -42,9 +40,7 @@ export const authService = {
         password,
       });
 
-    if (error) {
-      throw error;
-    }
+    if (error) throw error;
 
     return data;
   },
@@ -52,18 +48,14 @@ export const authService = {
   async logout() {
     const { error } = await supabase.auth.signOut();
 
-    if (error) {
-      throw error;
-    }
+    if (error) throw error;
   },
 
   async getSession() {
     const { data, error } =
       await supabase.auth.getSession();
 
-    if (error) {
-      throw error;
-    }
+    if (error) throw error;
 
     return data.session;
   },
@@ -72,10 +64,46 @@ export const authService = {
     const { data, error } =
       await supabase.auth.getUser();
 
-    if (error) {
-      throw error;
-    }
+    if (error) throw error;
 
     return data.user;
+  },
+
+  async requestPasswordReset(email: string) {
+    const { data, error } =
+      await supabase.auth.resetPasswordForEmail(
+        email.trim().toLowerCase()
+      );
+
+    if (error) throw error;
+
+    return data;
+  },
+
+  async verifyRecoveryOtp(
+    email: string,
+    token: string
+  ) {
+    const { data, error } =
+      await supabase.auth.verifyOtp({
+        email: email.trim().toLowerCase(),
+        token: token.trim(),
+        type: 'recovery',
+      });
+
+    if (error) throw error;
+
+    return data;
+  },
+
+  async resetPassword(password: string) {
+    const { data, error } =
+      await supabase.auth.updateUser({
+        password,
+      });
+
+    if (error) throw error;
+
+    return data;
   },
 };

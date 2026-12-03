@@ -1,116 +1,195 @@
 
-import { StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { GraduationCap, CheckCircle2 } from 'lucide-react-native';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { useRouter } from 'expo-router';
+import { ArrowRight } from 'lucide-react-native';
+
+import Button from '../components/ui/Button';
+import Screen from '../components/ui/Screen';
+import Logo from '../components/branding/Logo';
+import WelcomeIllustration from '../components/branding/WelcomeIllustration';
 
 import { COLORS } from '../constants/colors';
-import { FONTS, FONT_SIZE } from '../constants/typography';
-import { SPACING, RADIUS } from '../constants/spacing';
+import { FONTS } from '../constants/typography';
+import { SPACING } from '../constants/spacing';
 
-export default function Index() {
+export default function WelcomeScreen() {
+  const router = useRouter();
+
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-
-        <View style={styles.logoContainer}>
-          <GraduationCap
-            size={52}
-            color={COLORS.primary}
-            strokeWidth={1.8}
-          />
+    <Screen>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.content}
+      >
+        <View style={styles.header}>
+          <Logo />
         </View>
 
-        <Text style={styles.brand}>
-          pinjamkampus.
-        </Text>
+        <View style={styles.hero}>
+          <WelcomeIllustration />
+        </View>
 
-        <Text style={styles.tagline}>
-          Pinjam lebih dekat.{'\n'}
-          Hemat lebih banyak.
-        </Text>
+        <View style={styles.description}>
+          <View style={styles.badge}>
+            <View style={styles.badgeDot} />
 
-        <View style={styles.statusCard}>
-          <CheckCircle2
-            size={24}
-            color={COLORS.primary}
-          />
+            <Text style={styles.badgeText}>
+              HEMAT BARENG TEMAN KAMPUS
+            </Text>
+          </View>
 
-          <Text style={styles.statusText}>
-            Fresh Campus Design System Ready!
+          <Text style={styles.title}>
+            Nggak harus beli,{' '}
+            <Text style={styles.highlight}>
+              pinjam aja.
+            </Text>
+          </Text>
+
+          <Text style={styles.subtitle}>
+            Temukan barang kebutuhan kuliah,
+            pinjam dari teman satu kampus,
+            dan berbagi dengan mudah dan aman.
           </Text>
         </View>
 
-        <Text style={styles.version}>
-          PinjamKampus v0.1.0
-        </Text>
+        <View style={styles.footer}>
+          <Button
+            title="Mulai sekarang"
+            onPress={() => router.push('/onboarding')}
+            icon={
+              <ArrowRight
+                size={20}
+                color={COLORS.white}
+              />
+            }
+          />
 
-      </View>
-    </SafeAreaView>
+          <View style={styles.loginRow}>
+            <Text style={styles.loginText}>
+              Sudah punya akun?
+            </Text>
+
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => router.push('/login')}
+              hitSlop={10}
+            >
+              <Text style={styles.loginLink}>
+                Masuk
+              </Text>
+            </Pressable>
+          </View>
+
+          <Text style={styles.footerText}>
+            Dari mahasiswa, untuk mahasiswa.
+          </Text>
+        </View>
+      </ScrollView>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-
   content: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: SPACING.screen,
+    flexGrow: 1,
+    paddingTop: SPACING.xl,
+    paddingBottom: SPACING.xl,
   },
 
-  logoContainer: {
-    width: 112,
-    height: 112,
-    borderRadius: RADIUS.xl,
-    backgroundColor: COLORS.secondary,
+  header: {
     alignItems: 'center',
-    justifyContent: 'center',
+    marginBottom: SPACING.xxl,
+  },
+
+  hero: {
+    alignItems: 'center',
     marginBottom: SPACING.xl,
   },
 
-  brand: {
-    fontFamily: FONTS.extraBold,
-    fontSize: FONT_SIZE.display,
-    color: COLORS.primary,
-    letterSpacing: -1.5,
+  description: {
+    gap: SPACING.md,
   },
 
-  tagline: {
-    fontFamily: FONTS.medium,
-    fontSize: FONT_SIZE.md,
-    color: COLORS.textSecondary,
-    textAlign: 'center',
-    lineHeight: 26,
-    marginTop: SPACING.md,
-  },
-
-  statusCard: {
+  badge: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: SPACING.sm,
+    alignSelf: 'flex-start',
+    gap: 6,
     backgroundColor: COLORS.primaryLight,
-    borderRadius: RADIUS.lg,
-    padding: SPACING.lg,
-    marginTop: SPACING.xxl,
-    width: '100%',
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 20,
   },
 
-  statusText: {
-    flexShrink: 1,
-    fontFamily: FONTS.semiBold,
-    fontSize: FONT_SIZE.sm,
+  badgeDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: COLORS.primary,
+  },
+
+  badgeText: {
+    fontFamily: FONTS.bold,
+    fontSize: 10,
+    letterSpacing: 0.4,
     color: COLORS.primary,
   },
 
-  version: {
+  title: {
+    fontFamily: FONTS.extraBold,
+    fontSize: 34,
+    lineHeight: 43,
+    letterSpacing: -1.5,
+    color: COLORS.textPrimary,
+  },
+
+  highlight: {
+    color: COLORS.primary,
+  },
+
+  subtitle: {
     fontFamily: FONTS.regular,
-    fontSize: FONT_SIZE.xs,
-    color: COLORS.textMuted,
-    marginTop: SPACING.xl,
+    fontSize: 15,
+    lineHeight: 24,
+    color: COLORS.textSecondary,
+  },
+
+  footer: {
+    marginTop: 'auto',
+    paddingTop: SPACING.xxl,
+    gap: SPACING.lg,
+  },
+
+  loginRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 5,
+  },
+
+  loginText: {
+    fontFamily: FONTS.regular,
+    fontSize: 14,
+    color: COLORS.textSecondary,
+  },
+
+  loginLink: {
+    fontFamily: FONTS.bold,
+    fontSize: 14,
+    color: COLORS.primary,
+  },
+
+  footerText: {
+    fontFamily: FONTS.medium,
+    fontSize: 11,
+    color: COLORS.textSecondary,
+    textAlign: 'center',
   },
 });

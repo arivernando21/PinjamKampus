@@ -1,11 +1,11 @@
 import { useState } from "react";
 
 import {
-    ActivityIndicator,
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 
 import { useRouter } from "expo-router";
@@ -117,13 +117,24 @@ export default function LoginSuccessScreen() {
           <GraduationCap size={24} color={PRIMARY} />
 
           <Text style={styles.infoText}>
-            Verifikasi identitas mahasiswa akan tersedia pada tahap berikutnya.
+            Lengkapi verifikasi identitas mahasiswa untuk mengakses fitur utama
+            PinjamKampus.
           </Text>
         </View>
 
         {errorMessage !== "" && (
           <Text style={styles.errorText}>{errorMessage}</Text>
         )}
+
+        <Pressable
+          style={styles.verificationButton}
+          disabled={loggingOut}
+          onPress={() => router.push("/student-identity")}
+        >
+          <GraduationCap size={20} color="#FFFFFF" />
+
+          <Text style={styles.buttonText}>Verifikasi Identitas Mahasiswa</Text>
+        </Pressable>
 
         <Pressable
           style={[styles.button, loggingOut && { opacity: 0.65 }]}
@@ -266,6 +277,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
+  },
+
+  verificationButton: {
+    width: "100%",
+    minHeight: 54,
+    backgroundColor: PRIMARY,
+    borderRadius: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    marginBottom: 12,
   },
 
   buttonText: {

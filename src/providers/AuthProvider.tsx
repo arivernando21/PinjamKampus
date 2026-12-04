@@ -1,3 +1,4 @@
+import { clearStudentIdentityDraft } from "../utils/student-verification-draft";
 
 import {
   createContext,
@@ -5,33 +6,28 @@ import {
   useEffect,
   useState,
   type ReactNode,
-} from 'react';
+} from "react";
 
-import { AppState, Platform } from 'react-native';
-import type { Session } from '@supabase/supabase-js';
+import type { Session } from "@supabase/supabase-js";
+import { AppState, Platform } from "react-native";
 
-import { supabase } from '../lib/supabase';
-import { authService } from '../services/auth.service';
-import type { AuthContextType } from '../types/auth';
+import { supabase } from "../lib/supabase";
+import { authService } from "../services/auth.service";
+import type { AuthContextType } from "../types/auth";
 
 import {
-  hasPendingPasswordRecovery,
   clearPasswordRecovery,
-} from '../utils/password-recovery';
+  hasPendingPasswordRecovery,
+} from "../utils/password-recovery";
 
-const AuthContext = createContext<
-  AuthContextType | undefined
->(undefined);
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 type AuthProviderProps = {
   children: ReactNode;
 };
 
-export function AuthProvider({
-  children,
-}: AuthProviderProps) {
-  const [session, setSession] =
-    useState<Session | null>(null);
+export function AuthProvider({ children }: AuthProviderProps) {
+  const [session, setSession] = useState<Session | null>(null);
 
   const [isLoading, setIsLoading] = useState(true);
 
@@ -41,21 +37,17 @@ export function AuthProvider({
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(
-      (_event, currentSession) => {
-        if (mounted && initialized) {
-          setSession(currentSession);
-        }
+    } = supabase.auth.onAuthStateChange((_event, currentSession) => {
+      if (mounted && initialized) {
+        setSession(currentSession);
       }
-    );
+    });
 
     async function initializeAuth() {
       try {
-        const pendingRecovery =
-          await hasPendingPasswordRecovery();
+        const pendingRecovery = await hasPendingPasswordRecovery();
 
-        let currentSession =
-          await authService.getSession();
+        let currentSession = await authService.getSession();
 
         if (pendingRecovery) {
           if (currentSession) {
@@ -92,24 +84,21 @@ export function AuthProvider({
   }, []);
 
   useEffect(() => {
-    if (Platform.OS === 'web') {
+    if (Platform.OS === "web") {
       return;
     }
 
-    if (AppState.currentState === 'active') {
+    if (AppState.currentState === "active") {
       supabase.auth.startAutoRefresh();
     }
 
-    const subscription = AppState.addEventListener(
-      'change',
-      (state) => {
-        if (state === 'active') {
-          supabase.auth.startAutoRefresh();
-        } else {
-          supabase.auth.stopAutoRefresh();
-        }
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        supabase.auth.startAutoRefresh();
+      } else {
+        supabase.auth.stopAutoRefresh();
       }
-    );
+    });
 
     return () => {
       subscription.remove();
@@ -120,6 +109,7 @@ export function AuthProvider({
   async function signOut() {
     await authService.logout();
     await clearPasswordRecovery();
+    clearStudentIdentityDraft();
   }
 
   return (
@@ -141,9 +131,7 @@ export function useAuth() {
   const context = useContext(AuthContext);
 
   if (!context) {
-    throw new Error(
-      'useAuth harus digunakan di dalam AuthProvider.'
-    );
+    throw new Error("useAuth harus digunakan di dalam AuthProvider.");
   }
 
   return context;

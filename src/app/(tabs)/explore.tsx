@@ -1,9 +1,4 @@
-
-import {
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   ActivityIndicator,
@@ -16,67 +11,91 @@ import {
   View,
 } from "react-native";
 
-import {
-  useLocalSearchParams,
-  useRouter,
-} from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import {
-  Search,
-  PackageSearch,
-  X,
-} from "lucide-react-native";
+import { Clock, MapPin, PackageSearch, Search, X } from "lucide-react-native";
 
 import ItemCard from "../../components/items/ItemCard";
 
+import LocationCard from "../../components/items/LocationCard";
+
 import { useItemCatalog } from "../../hooks/useItemCatalog";
+
+import { useUserLocation } from "../../hooks/useUserLocation";
+
+import { getNearbyItems } from "../../utils/item-recommendation";
 
 import { ITEM_CATEGORIES } from "../../types/item";
 
 const PRIMARY = "#167D57";
 
-const CATEGORIES = [
-  "Semua",
-  ...ITEM_CATEGORIES,
-];
+const CATEGORIES = ["Semua", ...ITEM_CATEGORIES];
+
+type SortMode = "latest" | "nearest";
 
 export default function ExploreScreen() {
   const router = useRouter();
 
-  const params =
-    useLocalSearchParams<{ category?: string }>();
+  const params = useLocalSearchParams<{
+    category?: string;
+    sort?: string;
+  }>();
 
   const [search, setSearch] = useState("");
+
   const [category, setCategory] = useState("Semua");
 
+  const [sortMode, setSortMode] = useState<SortMode>("latest");
+
+  const { items, loading, refreshing, error, refresh } = useItemCatalog();
+
   const {
-    items,
-    loading,
-    refreshing,
-    error,
-    refresh,
-  } = useItemCatalog();
+    coordinates,
+    status: locationStatus,
+    error: locationError,
+    canAskAgain,
+    requestLocation,
+    clearLocation,
+  } = useUserLocation();
 
   useEffect(() => {
-    if (
-      params.category &&
-      CATEGORIES.includes(params.category)
-    ) {
+    if (params.category && CATEGORIES.includes(params.category)) {
       setCategory(params.category);
     } else {
       setCategory("Semua");
     }
   }, [params.category]);
 
+  useEffect(() => {
+    if (params.sort === "nearest" || params.sort === "latest") {
+      setSortMode(params.sort);
+    }
+  }, [params.sort]);
+
+  const nearbyItems = useMemo(() => {
+    if (!coordinates) {
+      return [];
+    }
+
+    return getNearbyItems(items, coordinates);
+  }, [items, coordinates]);
+
+  const distanceById = useMemo(() => {
+    return new Map(nearbyItems.map((item) => [item.id, item.distanceLabel]));
+  }, [nearbyItems]);
+
+  const effectiveNearest = sortMode === "nearest" && coordinates !== null;
+
   const filteredItems = useMemo(() => {
     const keyword = search.trim().toLowerCase();
 
-    return items.filter((item) => {
+    const source = effectiveNearest ? nearbyItems : items;
+
+    return source.filter((item) => {
       const matchesCategory =
-        category === "Semua" ||
-        item.category === category;
+        category === "Semua" || item.category === category;
 
       const matchesSearch =
         item.name.toLowerCase().includes(keyword) ||
@@ -84,22 +103,33 @@ export default function ExploreScreen() {
 
       return matchesCategory && matchesSearch;
     });
-  }, [items, search, category]);
+  }, [items, nearbyItems, effectiveNearest, search, category]);
 
   function clearFilters() {
     setSearch("");
     setCategory("Semua");
-    router.setParams({ category: "Semua" });
+
+    router.setParams({
+      category: "Semua",
+    });
+  }
+
+  function handleSort(mode: SortMode) {
+    setSortMode(mode);
+
+    router.setParams({
+      sort: mode,
+    });
+  }
+
+  function handleClearLocation() {
+    clearLocation();
+    handleSort("latest");
   }
 
   return (
-    <SafeAreaView
-      style={styles.container}
-      edges={["top", "left", "right"]}
-    >
-      <Text style={styles.title}>
-        Jelajahi barang
-      </Text>
+    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
+      <Text style={styles.title}>Jelajahi barang</Text>
 
       <Text style={styles.subtitle}>
         Temukan kebutuhan kuliah dari teman kampus.
@@ -140,19 +170,17 @@ export default function ExploreScreen() {
               key={item}
               onPress={() => {
                 setCategory(item);
-                router.setParams({ category: item });
+
+                router.setParams({
+                  category: item,
+                });
               }}
-              style={[
-                styles.chip,
-                category === item &&
-                  styles.activeChip,
-              ]}
+              style={[styles.chip, category === item && styles.activeChip]}
             >
               <Text
                 style={[
                   styles.chipText,
-                  category === item &&
-                    styles.activeChipText,
+                  category === item && styles.activeChipText,
                 ]}
               >
                 {item}
@@ -162,31 +190,67 @@ export default function ExploreScreen() {
         </ScrollView>
       </View>
 
-      {loading ? (
-        <View style={styles.empty}>
-          <ActivityIndicator
-            size="large"
-            color={PRIMARY}
+      <View style={styles.sortContainer}>
+        <Text style={styles.sortLabel}>Urutkan:</Text>
+
+        <Pressable
+          onPress={() => handleSort("latest")}
+          style={[
+            styles.sortButton,
+            sortMode === "latest" && styles.activeSortButton,
+          ]}
+        >
+          <Clock
+            size={15}
+            color={sortMode === "latest" ? PRIMARY : "#64748B"}
           />
 
-          <Text style={styles.subtitle}>
-            Memuat katalog barang...
+          <Text
+            style={[
+              styles.sortText,
+              sortMode === "latest" && styles.activeSortText,
+            ]}
+          >
+            Terbaru
           </Text>
+        </Pressable>
+
+        <Pressable
+          onPress={() => handleSort("nearest")}
+          style={[
+            styles.sortButton,
+            sortMode === "nearest" && styles.activeSortButton,
+          ]}
+        >
+          <MapPin
+            size={15}
+            color={sortMode === "nearest" ? PRIMARY : "#64748B"}
+          />
+
+          <Text
+            style={[
+              styles.sortText,
+              sortMode === "nearest" && styles.activeSortText,
+            ]}
+          >
+            Terdekat
+          </Text>
+        </Pressable>
+      </View>
+
+      {loading ? (
+        <View style={styles.empty}>
+          <ActivityIndicator size="large" color={PRIMARY} />
+
+          <Text style={styles.subtitle}>Memuat katalog barang...</Text>
         </View>
       ) : error ? (
         <View style={styles.empty}>
-          <PackageSearch
-            size={48}
-            color={PRIMARY}
-          />
+          <PackageSearch size={48} color={PRIMARY} />
 
-          <Text style={styles.emptyTitle}>
-            Katalog gagal dimuat
-          </Text>
+          <Text style={styles.emptyTitle}>Katalog gagal dimuat</Text>
 
-          <Text style={styles.emptyDescription}>
-            {error}
-          </Text>
+          <Text style={styles.emptyDescription}>{error}</Text>
 
           <Pressable
             style={styles.button}
@@ -194,9 +258,7 @@ export default function ExploreScreen() {
             disabled={refreshing}
           >
             <Text style={styles.buttonText}>
-              {refreshing
-                ? "Memuat..."
-                : "Coba lagi"}
+              {refreshing ? "Memuat..." : "Coba lagi"}
             </Text>
           </Pressable>
         </View>
@@ -212,19 +274,58 @@ export default function ExploreScreen() {
           contentContainerStyle={styles.listContent}
           columnWrapperStyle={styles.listRow}
           ListHeaderComponent={
-            <Text style={styles.resultCount}>
-              {filteredItems.length} barang tersedia
-            </Text>
+            <View>
+              {sortMode === "nearest" && (
+                <View style={styles.locationSection}>
+                  <LocationCard
+                    status={locationStatus}
+                    error={locationError}
+                    canAskAgain={canAskAgain}
+                    onRequest={() => void requestLocation()}
+                    onClear={handleClearLocation}
+                  />
+
+                  {!coordinates && (
+                    <Text style={styles.locationNote}>
+                      Lokasi belum tersedia. Barang sementara diurutkan
+                      berdasarkan publikasi terbaru.
+                    </Text>
+                  )}
+
+                  {coordinates && (
+                    <Text style={styles.locationNote}>
+                      Jarak merupakan perkiraan garis lurus ke titik
+                      pengambilan.
+                    </Text>
+                  )}
+                </View>
+              )}
+
+              <View style={styles.resultHeader}>
+                <Text style={styles.resultCount}>
+                  {filteredItems.length} barang tersedia
+                </Text>
+
+                {effectiveNearest && (
+                  <Text style={styles.nearbyLabel}>Paling dekat dahulu</Text>
+                )}
+              </View>
+            </View>
           }
           renderItem={({ item }) => (
             <View style={styles.cardWrapper}>
               <ItemCard
                 item={item}
                 imageUrl={item.imageUrl}
+                distanceLabel={
+                  effectiveNearest ? distanceById.get(item.id) : undefined
+                }
                 onPress={() =>
                   router.push({
                     pathname: "/item/[id]",
-                    params: { id: item.id },
+                    params: {
+                      id: item.id,
+                    },
                   })
                 }
               />
@@ -232,10 +333,7 @@ export default function ExploreScreen() {
           )}
           ListEmptyComponent={
             <View style={styles.emptyList}>
-              <PackageSearch
-                size={58}
-                color={PRIMARY}
-              />
+              <PackageSearch size={58} color={PRIMARY} />
 
               <Text style={styles.emptyTitle}>
                 {items.length === 0
@@ -258,9 +356,7 @@ export default function ExploreScreen() {
                 }
               >
                 <Text style={styles.buttonText}>
-                  {items.length === 0
-                    ? "Tambahkan barang"
-                    : "Reset pencarian"}
+                  {items.length === 0 ? "Tambahkan barang" : "Reset pencarian"}
                 </Text>
               </Pressable>
             </View>
@@ -342,12 +438,80 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
   },
 
+  sortContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 8,
+    marginBottom: 10,
+  },
+
+  sortLabel: {
+    fontFamily: "PlusJakartaSans_500Medium",
+    fontSize: 12,
+    color: "#64748B",
+    marginRight: 2,
+  },
+
+  sortButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#DCE5DC",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+  },
+
+  activeSortButton: {
+    backgroundColor: "#E7F0E5",
+    borderColor: PRIMARY,
+  },
+
+  sortText: {
+    fontFamily: "PlusJakartaSans_600SemiBold",
+    fontSize: 11,
+    color: "#64748B",
+  },
+
+  activeSortText: {
+    color: PRIMARY,
+  },
+
+  locationSection: {
+    marginTop: 4,
+    marginBottom: 10,
+    gap: 8,
+  },
+
+  locationNote: {
+    fontFamily: "PlusJakartaSans_400Regular",
+    fontSize: 11,
+    lineHeight: 17,
+    color: "#64748B",
+  },
+
+  resultHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+    marginTop: 12,
+    marginBottom: 16,
+  },
+
   resultCount: {
     fontFamily: "PlusJakartaSans_500Medium",
     fontSize: 12,
     color: "#64748B",
-    marginTop: 12,
-    marginBottom: 16,
+  },
+
+  nearbyLabel: {
+    fontFamily: "PlusJakartaSans_600SemiBold",
+    fontSize: 10,
+    color: PRIMARY,
   },
 
   listContent: {

@@ -105,6 +105,8 @@ export default function AuthGuard({ children }: AuthGuardProps) {
         if (!session) {
           if (
             PROTECTED_ROUTES.includes(pathname) ||
+            pathname.startsWith("/item/") ||
+            pathname === "/item" ||
             pathname === "/reset-password"
           ) {
             redirecting = true;

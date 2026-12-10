@@ -1,0 +1,590 @@
+
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+
+import { useRouter } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { LinearGradient } from "expo-linear-gradient";
+
+import {
+  ArrowRight,
+  BookOpen,
+  Calculator,
+  ChevronRight,
+  Handshake,
+  Laptop,
+  LayoutGrid,
+  MapPin,
+  PackageSearch,
+  Search,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react-native";
+
+import { useAuth } from "../../providers/AuthProvider";
+import { useStudentVerification } from "../../providers/StudentVerificationProvider";
+
+const PRIMARY = "#167D57";
+const BACKGROUND = "#F7F9F3";
+const ACCENT = "#DDF4A5";
+const TEXT = "#192D24";
+const MUTED = "#64748B";
+const BORDER = "#DCE5DC";
+
+const CATEGORIES = [
+  {
+    name: "Akademik",
+    Icon: Calculator,
+    color: "#E3F0E6",
+  },
+  {
+    name: "Elektronik",
+    Icon: Laptop,
+    color: "#E3EDF8",
+  },
+  {
+    name: "Buku",
+    Icon: BookOpen,
+    color: "#FFF0D5",
+  },
+  {
+    name: "Lainnya",
+    Icon: LayoutGrid,
+    color: "#EDE7F7",
+  },
+];
+
+export default function HomeScreen() {
+  const router = useRouter();
+
+  const { user } = useAuth();
+
+  const { verification, isVerified } =
+    useStudentVerification();
+
+  const fullName =
+    verification?.full_name ??
+    (typeof user?.user_metadata?.full_name === "string"
+      ? user.user_metadata.full_name
+      : "Teman kampus");
+
+  const firstName =
+    fullName.trim().split(/\s+/)[0] || "Teman kampus";
+
+  return (
+    <SafeAreaView
+      style={styles.container}
+      edges={["top", "left", "right"]}
+    >
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.content}
+      >
+        {/* Header */}
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.brand}>
+              PinjamKampus
+              <Text style={styles.brandDot}>.</Text>
+            </Text>
+
+            <View style={styles.locationRow}>
+              <MapPin size={13} color={PRIMARY} />
+
+              <Text style={styles.locationText}>
+                Universitas Sriwijaya
+              </Text>
+            </View>
+          </View>
+
+          <Pressable
+            style={styles.avatar}
+            onPress={() => router.push("/profile")}
+          >
+            <UserRound size={23} color={PRIMARY} />
+          </Pressable>
+        </View>
+
+        {/* Greeting */}
+        <View style={styles.greeting}>
+          <View style={styles.greetingRow}>
+            <Text style={styles.greetingTitle}>
+              Halo, {firstName}! 👋
+            </Text>
+
+            {isVerified && (
+              <ShieldCheck
+                size={21}
+                color={PRIMARY}
+              />
+            )}
+          </View>
+
+          <Text style={styles.subtitle}>
+            Apa yang kamu butuhkan hari ini?
+          </Text>
+        </View>
+
+        {/* Search */}
+        <Pressable
+          style={styles.searchBox}
+          onPress={() => router.push("/explore")}
+        >
+          <Search size={21} color={MUTED} />
+
+          <Text style={styles.searchPlaceholder}>
+            Cari barang kebutuhan kuliah...
+          </Text>
+        </Pressable>
+
+        {/* Hero Banner */}
+        <LinearGradient
+          colors={["#167D57", "#0C6042"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.banner}
+        >
+          <View style={styles.bannerContent}>
+            <Text style={styles.bannerLabel}>
+              BERBAGI LEBIH MUDAH
+            </Text>
+
+            <Text style={styles.bannerTitle}>
+              Nggak harus beli, pinjam aja.
+            </Text>
+
+            <Text style={styles.bannerDescription}>
+              Hemat bersama teman kampus.
+            </Text>
+
+            <Pressable
+              style={styles.bannerButton}
+              onPress={() => router.push("/explore")}
+            >
+              <Text style={styles.bannerButtonText}>
+                Jelajahi barang
+              </Text>
+
+              <ArrowRight size={15} color={PRIMARY} />
+            </Pressable>
+          </View>
+
+          <View style={styles.bannerIllustration}>
+            <Handshake
+              size={65}
+              color={ACCENT}
+              strokeWidth={1.5}
+            />
+          </View>
+        </LinearGradient>
+
+        {/* Categories */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>
+            Kategori barang
+          </Text>
+
+          <View style={styles.categoryRow}>
+            {CATEGORIES.map(({ name, Icon, color }) => (
+              <Pressable
+                key={name}
+                style={styles.categoryItem}
+                onPress={() =>
+                  router.push({
+                    pathname: "/explore",
+                    params: { category: name },
+                  })
+                }
+              >
+                <View
+                  style={[
+                    styles.categoryIcon,
+                    { backgroundColor: color },
+                  ]}
+                >
+                  <Icon
+                    size={25}
+                    color={PRIMARY}
+                    strokeWidth={1.8}
+                  />
+                </View>
+
+                <Text style={styles.categoryText}>
+                  {name}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+
+        {/* Nearby Items */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>
+              Barang terdekat
+            </Text>
+
+            <Pressable
+              style={styles.seeAll}
+              onPress={() => router.push("/explore")}
+            >
+              <Text style={styles.seeAllText}>
+                Lihat semua
+              </Text>
+
+              <ChevronRight
+                size={15}
+                color={PRIMARY}
+              />
+            </Pressable>
+          </View>
+
+          <View style={styles.emptyCard}>
+            <View style={styles.emptyIcon}>
+              <PackageSearch
+                size={34}
+                color={PRIMARY}
+              />
+            </View>
+
+            <Text style={styles.emptyTitle}>
+              Belum ada barang
+            </Text>
+
+            <Text style={styles.emptyDescription}>
+              Barang dari teman kampus akan muncul
+              di sini setelah katalog tersedia.
+            </Text>
+
+            <Pressable
+              style={styles.outlineButton}
+              onPress={() => router.push("/add-item")}
+            >
+              <Text style={styles.outlineButtonText}>
+                Tambahkan barang
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+
+        {/* Trust Section */}
+        <View style={styles.trustCard}>
+          <ShieldCheck size={28} color={PRIMARY} />
+
+          <View style={styles.trustContent}>
+            <Text style={styles.trustTitle}>
+              Berbagi dengan lebih aman
+            </Text>
+
+            <Text style={styles.trustDescription}>
+              Akses peminjaman diperuntukkan bagi
+              mahasiswa yang telah terverifikasi.
+            </Text>
+          </View>
+        </View>
+
+        <Text style={styles.footer}>
+          Dari mahasiswa, untuk mahasiswa.
+        </Text>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: BACKGROUND,
+  },
+
+  content: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 28,
+    gap: 24,
+  },
+
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+
+  brand: {
+    fontFamily: "PlusJakartaSans_800ExtraBold",
+    fontSize: 23,
+    color: PRIMARY,
+    letterSpacing: -1,
+  },
+
+  brandDot: {
+    color: "#8CBF43",
+  },
+
+  locationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 4,
+  },
+
+  locationText: {
+    fontFamily: "PlusJakartaSans_500Medium",
+    fontSize: 11,
+    color: MUTED,
+  },
+
+  avatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: ACCENT,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  greeting: {
+    gap: 5,
+  },
+
+  greetingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+
+  greetingTitle: {
+    flexShrink: 1,
+    fontFamily: "PlusJakartaSans_800ExtraBold",
+    fontSize: 26,
+    letterSpacing: -0.8,
+    color: TEXT,
+  },
+
+  subtitle: {
+    fontFamily: "PlusJakartaSans_400Regular",
+    fontSize: 13,
+    color: MUTED,
+  },
+
+  searchBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    minHeight: 54,
+    paddingHorizontal: 16,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: BORDER,
+    borderRadius: 15,
+  },
+
+  searchPlaceholder: {
+    flex: 1,
+    fontFamily: "PlusJakartaSans_400Regular",
+    fontSize: 12,
+    color: MUTED,
+  },
+
+  banner: {
+    borderRadius: 22,
+    padding: 20,
+    flexDirection: "row",
+    alignItems: "center",
+    overflow: "hidden",
+    gap: 8,
+  },
+
+  bannerContent: {
+    flex: 1,
+    gap: 10,
+  },
+
+  bannerLabel: {
+    fontFamily: "PlusJakartaSans_700Bold",
+    fontSize: 9,
+    letterSpacing: 0.8,
+    color: ACCENT,
+  },
+
+  bannerTitle: {
+    fontFamily: "PlusJakartaSans_800ExtraBold",
+    fontSize: 24,
+    lineHeight: 32,
+    color: "#FFFFFF",
+  },
+
+  bannerDescription: {
+    fontFamily: "PlusJakartaSans_400Regular",
+    fontSize: 11,
+    lineHeight: 18,
+    color: "#E3F0E6",
+  },
+
+  bannerButton: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: ACCENT,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 10,
+    marginTop: 4,
+  },
+
+  bannerButtonText: {
+    fontFamily: "PlusJakartaSans_700Bold",
+    fontSize: 11,
+    color: PRIMARY,
+  },
+
+  bannerIllustration: {
+    width: 82,
+    height: 100,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  section: {
+    gap: 16,
+  },
+
+  sectionTitle: {
+    fontFamily: "PlusJakartaSans_700Bold",
+    fontSize: 17,
+    color: TEXT,
+  },
+
+  categoryRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+
+  categoryItem: {
+    flex: 1,
+    alignItems: "center",
+    gap: 9,
+  },
+
+  categoryIcon: {
+    width: 58,
+    height: 58,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  categoryText: {
+    fontFamily: "PlusJakartaSans_600SemiBold",
+    fontSize: 10,
+    color: TEXT,
+    textAlign: "center",
+  },
+
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+
+  seeAll: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
+  },
+
+  seeAllText: {
+    fontFamily: "PlusJakartaSans_600SemiBold",
+    fontSize: 11,
+    color: PRIMARY,
+  },
+
+  emptyCard: {
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: BORDER,
+    padding: 24,
+    gap: 10,
+  },
+
+  emptyIcon: {
+    width: 68,
+    height: 68,
+    borderRadius: 22,
+    backgroundColor: "#E7F0E5",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  emptyTitle: {
+    fontFamily: "PlusJakartaSans_700Bold",
+    fontSize: 15,
+    color: TEXT,
+  },
+
+  emptyDescription: {
+    fontFamily: "PlusJakartaSans_400Regular",
+    fontSize: 12,
+    lineHeight: 20,
+    color: MUTED,
+    textAlign: "center",
+  },
+
+  outlineButton: {
+    borderWidth: 1,
+    borderColor: PRIMARY,
+    borderRadius: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    marginTop: 4,
+  },
+
+  outlineButtonText: {
+    fontFamily: "PlusJakartaSans_700Bold",
+    fontSize: 12,
+    color: PRIMARY,
+  },
+
+  trustCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 16,
+    borderRadius: 16,
+    backgroundColor: "#E7F0E5",
+  },
+
+  trustContent: {
+    flex: 1,
+    gap: 4,
+  },
+
+  trustTitle: {
+    fontFamily: "PlusJakartaSans_700Bold",
+    fontSize: 13,
+    color: PRIMARY,
+  },
+
+  trustDescription: {
+    fontFamily: "PlusJakartaSans_400Regular",
+    fontSize: 11,
+    lineHeight: 18,
+    color: PRIMARY,
+  },
+
+  footer: {
+    fontFamily: "PlusJakartaSans_500Medium",
+    fontSize: 11,
+    color: MUTED,
+    textAlign: "center",
+  },
+});

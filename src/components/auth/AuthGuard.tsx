@@ -27,6 +27,11 @@ const PROTECTED_ROUTES = [
   "/student-identity",
   "/upload-ktm",
   "/verification-status",
+  "/home",
+  "/explore",
+  "/add-item",
+  "/activity",
+  "/profile",
 ];
 
 const GUEST_ROUTES = [
@@ -141,10 +146,11 @@ export default function AuthGuard({ children }: AuthGuardProps) {
             SUBMISSION_ROUTES.includes(pathname) ||
             pathname === "/verification-status" ||
             pathname === "/verify-email" ||
-            pathname === "/email-verified"
+            pathname === "/email-verified" ||
+            pathname === "/login-success"
           ) {
             redirecting = true;
-            router.replace("/login-success");
+            router.replace("/home");
           }
 
           return;

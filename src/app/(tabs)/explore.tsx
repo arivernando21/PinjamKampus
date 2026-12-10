@@ -1,7 +1,13 @@
 
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 import {
+  ActivityIndicator,
+  FlatList,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,31 +16,48 @@ import {
   View,
 } from "react-native";
 
-import { useLocalSearchParams } from "expo-router";
+import {
+  useLocalSearchParams,
+  useRouter,
+} from "expo-router";
+
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import {
   Search,
   PackageSearch,
+  X,
 } from "lucide-react-native";
+
+import ItemCard from "../../components/items/ItemCard";
+
+import { useItemCatalog } from "../../hooks/useItemCatalog";
+
+import { ITEM_CATEGORIES } from "../../types/item";
 
 const PRIMARY = "#167D57";
 
 const CATEGORIES = [
   "Semua",
-  "Akademik",
-  "Elektronik",
-  "Buku",
-  "Lainnya",
+  ...ITEM_CATEGORIES,
 ];
 
 export default function ExploreScreen() {
+  const router = useRouter();
+
   const params =
     useLocalSearchParams<{ category?: string }>();
 
   const [search, setSearch] = useState("");
-
   const [category, setCategory] = useState("Semua");
+
+  const {
+    items,
+    loading,
+    refreshing,
+    error,
+    refresh,
+  } = useItemCatalog();
 
   useEffect(() => {
     if (
@@ -42,15 +65,41 @@ export default function ExploreScreen() {
       CATEGORIES.includes(params.category)
     ) {
       setCategory(params.category);
+    } else {
+      setCategory("Semua");
     }
   }, [params.category]);
+
+  const filteredItems = useMemo(() => {
+    const keyword = search.trim().toLowerCase();
+
+    return items.filter((item) => {
+      const matchesCategory =
+        category === "Semua" ||
+        item.category === category;
+
+      const matchesSearch =
+        item.name.toLowerCase().includes(keyword) ||
+        item.description.toLowerCase().includes(keyword);
+
+      return matchesCategory && matchesSearch;
+    });
+  }, [items, search, category]);
+
+  function clearFilters() {
+    setSearch("");
+    setCategory("Semua");
+    router.setParams({ category: "Semua" });
+  }
 
   return (
     <SafeAreaView
       style={styles.container}
       edges={["top", "left", "right"]}
     >
-      <Text style={styles.title}>Jelajahi barang</Text>
+      <Text style={styles.title}>
+        Jelajahi barang
+      </Text>
 
       <Text style={styles.subtitle}>
         Temukan kebutuhan kuliah dari teman kampus.
@@ -65,7 +114,19 @@ export default function ExploreScreen() {
           placeholder="Cari barang..."
           placeholderTextColor="#94A3B8"
           style={styles.input}
+          autoCorrect={false}
+          returnKeyType="search"
         />
+
+        {search.length > 0 && (
+          <Pressable
+            onPress={() => setSearch("")}
+            hitSlop={10}
+            accessibilityLabel="Hapus pencarian"
+          >
+            <X size={19} color="#64748B" />
+          </Pressable>
+        )}
       </View>
 
       <View>
@@ -77,10 +138,14 @@ export default function ExploreScreen() {
           {CATEGORIES.map((item) => (
             <Pressable
               key={item}
-              onPress={() => setCategory(item)}
+              onPress={() => {
+                setCategory(item);
+                router.setParams({ category: item });
+              }}
               style={[
                 styles.chip,
-                category === item && styles.activeChip,
+                category === item &&
+                  styles.activeChip,
               ]}
             >
               <Text
@@ -97,18 +162,111 @@ export default function ExploreScreen() {
         </ScrollView>
       </View>
 
-      <View style={styles.empty}>
-        <PackageSearch size={64} color={PRIMARY} />
+      {loading ? (
+        <View style={styles.empty}>
+          <ActivityIndicator
+            size="large"
+            color={PRIMARY}
+          />
 
-        <Text style={styles.emptyTitle}>
-          Belum ada barang
-        </Text>
+          <Text style={styles.subtitle}>
+            Memuat katalog barang...
+          </Text>
+        </View>
+      ) : error ? (
+        <View style={styles.empty}>
+          <PackageSearch
+            size={48}
+            color={PRIMARY}
+          />
 
-        <Text style={styles.subtitle}>
-          Katalog barang akan tersedia setelah
-          fitur publikasi barang terhubung.
-        </Text>
-      </View>
+          <Text style={styles.emptyTitle}>
+            Katalog gagal dimuat
+          </Text>
+
+          <Text style={styles.emptyDescription}>
+            {error}
+          </Text>
+
+          <Pressable
+            style={styles.button}
+            onPress={() => void refresh()}
+            disabled={refreshing}
+          >
+            <Text style={styles.buttonText}>
+              {refreshing
+                ? "Memuat..."
+                : "Coba lagi"}
+            </Text>
+          </Pressable>
+        </View>
+      ) : (
+        <FlatList
+          data={filteredItems}
+          keyExtractor={(item) => item.id}
+          numColumns={2}
+          refreshing={refreshing}
+          onRefresh={() => void refresh()}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.listContent}
+          columnWrapperStyle={styles.listRow}
+          ListHeaderComponent={
+            <Text style={styles.resultCount}>
+              {filteredItems.length} barang tersedia
+            </Text>
+          }
+          renderItem={({ item }) => (
+            <View style={styles.cardWrapper}>
+              <ItemCard
+                item={item}
+                imageUrl={item.imageUrl}
+                onPress={() =>
+                  router.push({
+                    pathname: "/item/[id]",
+                    params: { id: item.id },
+                  })
+                }
+              />
+            </View>
+          )}
+          ListEmptyComponent={
+            <View style={styles.emptyList}>
+              <PackageSearch
+                size={58}
+                color={PRIMARY}
+              />
+
+              <Text style={styles.emptyTitle}>
+                {items.length === 0
+                  ? "Belum ada barang"
+                  : "Barang tidak ditemukan"}
+              </Text>
+
+              <Text style={styles.emptyDescription}>
+                {items.length === 0
+                  ? "Jadilah yang pertama berbagi barang dengan teman kampus."
+                  : "Coba kata kunci atau kategori yang berbeda."}
+              </Text>
+
+              <Pressable
+                style={styles.button}
+                onPress={
+                  items.length === 0
+                    ? () => router.push("/add-item")
+                    : clearFilters
+                }
+              >
+                <Text style={styles.buttonText}>
+                  {items.length === 0
+                    ? "Tambahkan barang"
+                    : "Reset pencarian"}
+                </Text>
+              </Pressable>
+            </View>
+          }
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -184,6 +342,29 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
   },
 
+  resultCount: {
+    fontFamily: "PlusJakartaSans_500Medium",
+    fontSize: 12,
+    color: "#64748B",
+    marginTop: 12,
+    marginBottom: 16,
+  },
+
+  listContent: {
+    flexGrow: 1,
+    paddingBottom: 24,
+  },
+
+  listRow: {
+    gap: 12,
+    marginBottom: 12,
+  },
+
+  cardWrapper: {
+    flex: 1,
+    maxWidth: "50%",
+  },
+
   empty: {
     flex: 1,
     alignItems: "center",
@@ -192,9 +373,39 @@ const styles = StyleSheet.create({
     gap: 14,
   },
 
+  emptyList: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 55,
+    gap: 14,
+  },
+
   emptyTitle: {
     fontFamily: "PlusJakartaSans_700Bold",
     fontSize: 18,
     color: "#192D24",
+    textAlign: "center",
+  },
+
+  emptyDescription: {
+    fontFamily: "PlusJakartaSans_400Regular",
+    fontSize: 13,
+    color: "#64748B",
+    lineHeight: 21,
+    textAlign: "center",
+  },
+
+  button: {
+    backgroundColor: PRIMARY,
+    paddingHorizontal: 20,
+    paddingVertical: 13,
+    borderRadius: 12,
+  },
+
+  buttonText: {
+    fontFamily: "PlusJakartaSans_700Bold",
+    fontSize: 12,
+    color: "#FFFFFF",
   },
 });

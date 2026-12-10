@@ -1,6 +1,8 @@
 
 import {
+  ActivityIndicator,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -28,6 +30,10 @@ import {
 
 import { useAuth } from "../../providers/AuthProvider";
 import { useStudentVerification } from "../../providers/StudentVerificationProvider";
+
+import ItemCard from "../../components/items/ItemCard";
+
+import { useItemCatalog } from "../../hooks/useItemCatalog";
 
 const PRIMARY = "#167D57";
 const BACKGROUND = "#F7F9F3";
@@ -67,6 +73,16 @@ export default function HomeScreen() {
   const { verification, isVerified } =
     useStudentVerification();
 
+  const {
+    items,
+    loading,
+    refreshing,
+    error,
+    refresh,
+  } = useItemCatalog();
+
+  const featuredItems = items.slice(0, 4);
+
   const fullName =
     verification?.full_name ??
     (typeof user?.user_metadata?.full_name === "string"
@@ -84,6 +100,14 @@ export default function HomeScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void refresh()}
+            colors={[PRIMARY]}
+            tintColor={PRIMARY}
+          />
+        }
       >
         {/* Header */}
         <View style={styles.header}>
@@ -222,16 +246,22 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* Nearby Items */}
+        
+        {/* Featured Items */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>
-              Barang terdekat
+              Barang terbaru
             </Text>
 
             <Pressable
               style={styles.seeAll}
-              onPress={() => router.push("/explore")}
+              onPress={() =>
+                router.push({
+                  pathname: "/explore",
+                  params: { category: "Semua" },
+                })
+              }
             >
               <Text style={styles.seeAllText}>
                 Lihat semua
@@ -244,33 +274,95 @@ export default function HomeScreen() {
             </Pressable>
           </View>
 
-          <View style={styles.emptyCard}>
-            <View style={styles.emptyIcon}>
+          {loading ? (
+            <View style={styles.emptyCard}>
+              <ActivityIndicator
+                size="large"
+                color={PRIMARY}
+              />
+
+              <Text style={styles.emptyDescription}>
+                Memuat barang...
+              </Text>
+            </View>
+          ) : error ? (
+            <View style={styles.emptyCard}>
               <PackageSearch
                 size={34}
                 color={PRIMARY}
               />
-            </View>
 
-            <Text style={styles.emptyTitle}>
-              Belum ada barang
-            </Text>
-
-            <Text style={styles.emptyDescription}>
-              Barang dari teman kampus akan muncul
-              di sini setelah katalog tersedia.
-            </Text>
-
-            <Pressable
-              style={styles.outlineButton}
-              onPress={() => router.push("/add-item")}
-            >
-              <Text style={styles.outlineButtonText}>
-                Tambahkan barang
+              <Text style={styles.emptyTitle}>
+                Barang gagal dimuat
               </Text>
-            </Pressable>
-          </View>
+
+              <Text style={styles.emptyDescription}>
+                {error}
+              </Text>
+
+              <Pressable
+                style={styles.outlineButton}
+                onPress={() => void refresh()}
+                disabled={refreshing}
+              >
+                <Text style={styles.outlineButtonText}>
+                  {refreshing
+                    ? "Memuat..."
+                    : "Coba lagi"}
+                </Text>
+              </Pressable>
+            </View>
+          ) : featuredItems.length === 0 ? (
+            <View style={styles.emptyCard}>
+              <View style={styles.emptyIcon}>
+                <PackageSearch
+                  size={34}
+                  color={PRIMARY}
+                />
+              </View>
+
+              <Text style={styles.emptyTitle}>
+                Belum ada barang
+              </Text>
+
+              <Text style={styles.emptyDescription}>
+                Jadilah yang pertama berbagi barang
+                dengan teman kampus.
+              </Text>
+
+              <Pressable
+                style={styles.outlineButton}
+                onPress={() => router.push("/add-item")}
+              >
+                <Text style={styles.outlineButtonText}>
+                  Tambahkan barang
+                </Text>
+              </Pressable>
+            </View>
+          ) : (
+            <View style={styles.itemGrid}>
+              {featuredItems.map((item) => (
+                <View
+                  key={item.id}
+                  style={styles.itemGridCell}
+                >
+                  <ItemCard
+                    item={item}
+                    imageUrl={item.imageUrl}
+                    onPress={() =>
+                      router.push({
+                        pathname: "/item/[id]",
+                        params: { id: item.id },
+                      })
+                    }
+                  />
+                </View>
+              ))}
+            </View>
+          )}
         </View>
+
+
 
         {/* Trust Section */}
         <View style={styles.trustCard}>
@@ -586,5 +678,16 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: MUTED,
     textAlign: "center",
+  },
+
+  itemGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    rowGap: 12,
+  },
+
+  itemGridCell: {
+    width: "48%",
   },
 });

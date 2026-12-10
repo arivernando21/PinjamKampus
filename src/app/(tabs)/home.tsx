@@ -1,3 +1,10 @@
+import { useMemo } from "react";
+
+import LocationCard from "../../components/items/LocationCard";
+
+import { useUserLocation } from "../../hooks/useUserLocation";
+
+import { getNearbyItems } from "../../utils/item-recommendation";
 
 import {
   ActivityIndicator,
@@ -81,7 +88,44 @@ export default function HomeScreen() {
     refresh,
   } = useItemCatalog();
 
-  const featuredItems = items.slice(0, 4);
+  
+const {
+  coordinates,
+  status: locationStatus,
+  error: locationError,
+  canAskAgain,
+  requestLocation,
+  clearLocation,
+} = useUserLocation();
+
+const nearbyItems = useMemo(() => {
+  if (!coordinates) {
+    return [];
+  }
+
+  return getNearbyItems(
+    items,
+    coordinates,
+  );
+}, [items, coordinates]);
+
+const hasLocation = coordinates !== null;
+
+const featuredItems = (
+  hasLocation
+    ? nearbyItems
+    : items
+).slice(0, 4);
+
+const distanceById = useMemo(() => {
+  return new Map(
+    nearbyItems.map((item) => [
+      item.id,
+      item.distanceLabel,
+    ]),
+  );
+}, [nearbyItems]);
+
 
   const fullName =
     verification?.full_name ??
@@ -249,9 +293,19 @@ export default function HomeScreen() {
         
         {/* Featured Items */}
         <View style={styles.section}>
+          <LocationCard
+            status={locationStatus}
+            error={locationError}
+            canAskAgain={canAskAgain}
+            onRequest={() => void requestLocation()}
+            onClear={clearLocation}
+          />
+
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>
-              Barang terbaru
+              {hasLocation
+                ? "Barang terdekat"
+                : "Barang terbaru"}
             </Text>
 
             <Pressable
@@ -259,7 +313,12 @@ export default function HomeScreen() {
               onPress={() =>
                 router.push({
                   pathname: "/explore",
-                  params: { category: "Semua" },
+                  params: {
+                    category: "Semua",
+                    sort: hasLocation
+                      ? "nearest"
+                      : "latest",
+                  },
                 })
               }
             >
@@ -349,6 +408,9 @@ export default function HomeScreen() {
                   <ItemCard
                     item={item}
                     imageUrl={item.imageUrl}
+                    distanceLabel={
+                      distanceById.get(item.id)
+                    }
                     onPress={() =>
                       router.push({
                         pathname: "/item/[id]",

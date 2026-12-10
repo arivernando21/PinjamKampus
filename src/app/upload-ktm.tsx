@@ -1,6 +1,4 @@
-import {
-  studentVerificationService,
-} from "../services/student-verification.service";
+import { studentVerificationService } from "../services/student-verification.service";
 
 import { useState } from "react";
 
@@ -17,8 +15,7 @@ import {
 
 import { useRouter } from "expo-router";
 
-import { SafeAreaView } from
-  "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import * as ImagePicker from "expo-image-picker";
 
@@ -34,10 +31,11 @@ import {
 } from "lucide-react-native";
 
 import { useAuth } from "../providers/AuthProvider";
+import { useStudentVerification } from "../providers/StudentVerificationProvider";
 
 import {
-  getStudentIdentityDraft,
   clearStudentIdentityDraft,
+  getStudentIdentityDraft,
 } from "../utils/student-verification-draft";
 
 const PRIMARY = "#167D57";
@@ -49,54 +47,32 @@ const BORDER = "#DCE5DC";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
-const ALLOWED_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-];
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export default function UploadKtmScreen() {
   const router = useRouter();
   const { user } = useAuth();
+  const { refreshVerification } = useStudentVerification();
 
-  const [image, setImage] =
-    useState<ImagePicker.ImagePickerAsset | null>(
-      null,
-    );
+  const [image, setImage] = useState<ImagePicker.ImagePickerAsset | null>(null);
 
-  const [errorMessage, setErrorMessage] =
-    useState("");
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const [submitting, setSubmitting] =
-    useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const identity = user
-    ? getStudentIdentityDraft(user.id)
-    : null;
+  const identity = user ? getStudentIdentityDraft(user.id) : null;
 
-  function validateImage(
-    asset: ImagePicker.ImagePickerAsset,
-  ) {
+  function validateImage(asset: ImagePicker.ImagePickerAsset) {
     setErrorMessage("");
 
-    if (
-      asset.fileSize !== undefined &&
-      asset.fileSize > MAX_FILE_SIZE
-    ) {
-      setErrorMessage(
-        "Ukuran foto maksimal 5 MB.",
-      );
+    if (asset.fileSize !== undefined && asset.fileSize > MAX_FILE_SIZE) {
+      setErrorMessage("Ukuran foto maksimal 5 MB.");
 
       return;
     }
 
-    if (
-      asset.mimeType &&
-      !ALLOWED_TYPES.includes(asset.mimeType)
-    ) {
-      setErrorMessage(
-        "Gunakan foto JPG, PNG, atau WEBP.",
-      );
+    if (asset.mimeType && !ALLOWED_TYPES.includes(asset.mimeType)) {
+      setErrorMessage("Gunakan foto JPG, PNG, atau WEBP.");
 
       return;
     }
@@ -108,21 +84,18 @@ export default function UploadKtmScreen() {
     try {
       setErrorMessage("");
 
-      const result =
-        await ImagePicker.launchImageLibraryAsync({
-          mediaTypes: ["images"],
-          allowsEditing: false,
-          quality: 0.8,
-          allowsMultipleSelection: false,
-        });
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: false,
+        quality: 0.8,
+        allowsMultipleSelection: false,
+      });
 
       if (!result.canceled && result.assets[0]) {
         validateImage(result.assets[0]);
       }
     } catch {
-      setErrorMessage(
-        "Gagal membuka galeri. Silakan coba lagi.",
-      );
+      setErrorMessage("Gagal membuka galeri. Silakan coba lagi.");
     }
   }
 
@@ -130,8 +103,7 @@ export default function UploadKtmScreen() {
     try {
       setErrorMessage("");
 
-      const permission =
-        await ImagePicker.requestCameraPermissionsAsync();
+      const permission = await ImagePicker.requestCameraPermissionsAsync();
 
       if (!permission.granted) {
         Alert.alert(
@@ -142,20 +114,17 @@ export default function UploadKtmScreen() {
         return;
       }
 
-      const result =
-        await ImagePicker.launchCameraAsync({
-          mediaTypes: ["images"],
-          allowsEditing: false,
-          quality: 0.8,
-        });
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ["images"],
+        allowsEditing: false,
+        quality: 0.8,
+      });
 
       if (!result.canceled && result.assets[0]) {
         validateImage(result.assets[0]);
       }
     } catch {
-      setErrorMessage(
-        "Gagal membuka kamera. Silakan coba lagi.",
-      );
+      setErrorMessage("Gagal membuka kamera. Silakan coba lagi.");
     }
   }
 
@@ -164,75 +133,60 @@ export default function UploadKtmScreen() {
     setErrorMessage("");
   }
 
-
-
   async function handleSubmit() {
     if (submitting) return;
 
     if (!user) {
-        router.replace("/login");
-        return;
+      router.replace("/login");
+      return;
     }
 
     if (!identity) {
-        router.replace("/student-identity");
-        return;
+      router.replace("/student-identity");
+      return;
     }
 
     if (!image) {
-        setErrorMessage(
-        "Silakan unggah foto KTM terlebih dahulu.",
-        );
-
-        return;
+      setErrorMessage("Silakan unggah foto KTM terlebih dahulu.");
+      return;
     }
 
     try {
-        setSubmitting(true);
-        setErrorMessage("");
+      setSubmitting(true);
+      setErrorMessage("");
 
-        await studentVerificationService
-        .submitVerification(identity, image);
+      await studentVerificationService.submitVerification(identity, image);
 
-        clearStudentIdentityDraft();
+      clearStudentIdentityDraft();
 
-        router.replace("/verification-status");
+      await refreshVerification();
+
+      // Navigasi ditangani oleh AuthGuard.
     } catch (error) {
-        setErrorMessage(
-        error instanceof Error
-            ? error.message
-            : "Gagal mengajukan verifikasi.",
-        );
+      setErrorMessage(
+        error instanceof Error ? error.message : "Gagal mengajukan verifikasi.",
+      );
     } finally {
-        setSubmitting(false);
+      setSubmitting(false);
     }
   }
-
-
 
   if (!identity) {
     return (
       <SafeAreaView style={styles.centered}>
         <CreditCard size={48} color={PRIMARY} />
 
-        <Text style={styles.title}>
-          Lengkapi identitas dahulu
-        </Text>
+        <Text style={styles.title}>Lengkapi identitas dahulu</Text>
 
         <Text style={styles.description}>
-          Silakan isi formulir identitas mahasiswa
-          sebelum mengunggah KTM.
+          Silakan isi formulir identitas mahasiswa sebelum mengunggah KTM.
         </Text>
 
         <Pressable
           style={styles.submitButton}
-          onPress={() =>
-            router.replace("/student-identity")
-          }
+          onPress={() => router.replace("/student-identity")}
         >
-          <Text style={styles.submitText}>
-            Isi Identitas Mahasiswa
-          </Text>
+          <Text style={styles.submitText}>Isi Identitas Mahasiswa</Text>
         </Pressable>
       </SafeAreaView>
     );
@@ -261,9 +215,7 @@ export default function UploadKtmScreen() {
             <ArrowLeft size={22} color={TEXT} />
           </Pressable>
 
-          <Text style={styles.stepText}>
-            Langkah 2 dari 2
-          </Text>
+          <Text style={styles.stepText}>Langkah 2 dari 2</Text>
         </View>
 
         <View style={styles.progressContainer}>
@@ -275,13 +227,11 @@ export default function UploadKtmScreen() {
           <CreditCard size={30} color={PRIMARY} />
         </View>
 
-        <Text style={styles.title}>
-          Unggah Kartu Mahasiswa
-        </Text>
+        <Text style={styles.title}>Unggah Kartu Mahasiswa</Text>
 
         <Text style={styles.description}>
-          Unggah foto KTM yang jelas untuk membantu
-          kami memverifikasi identitas kamu.
+          Unggah foto KTM yang jelas untuk membantu kami memverifikasi identitas
+          kamu.
         </Text>
 
         <View style={styles.uploadCard}>
@@ -304,33 +254,20 @@ export default function UploadKtmScreen() {
               </Pressable>
 
               <View style={styles.selectedBadge}>
-                <CheckCircle2
-                  size={18}
-                  color={PRIMARY}
-                />
+                <CheckCircle2 size={18} color={PRIMARY} />
 
-                <Text style={styles.selectedText}>
-                  Foto berhasil dipilih
-                </Text>
+                <Text style={styles.selectedText}>Foto berhasil dipilih</Text>
               </View>
             </View>
           ) : (
             <View style={styles.placeholder}>
               <View style={styles.placeholderIcon}>
-                <CreditCard
-                  size={58}
-                  color={PRIMARY}
-                  strokeWidth={1.5}
-                />
+                <CreditCard size={58} color={PRIMARY} strokeWidth={1.5} />
               </View>
 
-              <Text style={styles.uploadTitle}>
-                Unggah foto KTM
-              </Text>
+              <Text style={styles.uploadTitle}>Unggah foto KTM</Text>
 
-              <Text style={styles.helperText}>
-                JPG, PNG, WEBP • Maks. 5 MB
-              </Text>
+              <Text style={styles.helperText}>JPG, PNG, WEBP • Maks. 5 MB</Text>
             </View>
           )}
 
@@ -342,9 +279,7 @@ export default function UploadKtmScreen() {
             <ImagePlus size={20} color={PRIMARY} />
 
             <Text style={styles.actionText}>
-              {image
-                ? "Ganti foto"
-                : "Pilih dari galeri"}
+              {image ? "Ganti foto" : "Pilih dari galeri"}
             </Text>
           </Pressable>
 
@@ -355,40 +290,26 @@ export default function UploadKtmScreen() {
           >
             <Camera size={20} color={PRIMARY} />
 
-            <Text style={styles.actionText}>
-              Ambil foto
-            </Text>
+            <Text style={styles.actionText}>Ambil foto</Text>
           </Pressable>
         </View>
 
         {errorMessage !== "" && (
-          <Text style={styles.errorText}>
-            {errorMessage}
-          </Text>
+          <Text style={styles.errorText}>{errorMessage}</Text>
         )}
 
         <View style={styles.requirements}>
-          <Text style={styles.requirementTitle}>
-            Pastikan foto KTM kamu:
-          </Text>
+          <Text style={styles.requirementTitle}>Pastikan foto KTM kamu:</Text>
 
           {[
             "Terlihat jelas dan tidak buram",
             "Nama dan NIM dapat dibaca",
             "Seluruh bagian kartu terlihat",
           ].map((item) => (
-            <View
-              key={item}
-              style={styles.requirementRow}
-            >
-              <CheckCircle2
-                size={17}
-                color={PRIMARY}
-              />
+            <View key={item} style={styles.requirementRow}>
+              <CheckCircle2 size={17} color={PRIMARY} />
 
-              <Text style={styles.requirementText}>
-                {item}
-              </Text>
+              <Text style={styles.requirementText}>{item}</Text>
             </View>
           ))}
         </View>
@@ -397,44 +318,33 @@ export default function UploadKtmScreen() {
           <ShieldCheck size={24} color={PRIMARY} />
 
           <Text style={styles.securityText}>
-            Dokumen kamu disimpan secara privat
-            untuk keperluan verifikasi identitas
-            mahasiswa.
+            Dokumen kamu disimpan secara privat untuk keperluan verifikasi
+            identitas mahasiswa.
           </Text>
         </View>
 
-        
-    <Pressable
-        disabled={!image || submitting}
-        onPress={handleSubmit}
-        style={[
+        <Pressable
+          disabled={!image || submitting}
+          onPress={handleSubmit}
+          style={[
             styles.submitButton,
-            (!image || submitting) &&
-            styles.disabledButton,
-        ]}
-    >
-        {submitting ? (
+            (!image || submitting) && styles.disabledButton,
+          ]}
+        >
+          {submitting ? (
             <>
-            <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color="#FFFFFF" />
 
-            <Text style={styles.submitText}>
-                Mengirim pengajuan...
-            </Text>
+              <Text style={styles.submitText}>Mengirim pengajuan...</Text>
             </>
-        ) : (
+          ) : (
             <>
-            <Text style={styles.submitText}>
-                Ajukan Verifikasi
-            </Text>
+              <Text style={styles.submitText}>Ajukan Verifikasi</Text>
 
-            <ArrowRight
-                size={20}
-                color="#FFFFFF"
-            />
+              <ArrowRight size={20} color="#FFFFFF" />
             </>
-        )}
-    </Pressable>
-
+          )}
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );

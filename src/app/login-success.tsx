@@ -1,5 +1,5 @@
 import { useState } from "react";
-
+import { useStudentVerification } from "../providers/StudentVerificationProvider";
 import {
   ActivityIndicator,
   Pressable,
@@ -26,6 +26,12 @@ export default function LoginSuccessScreen() {
 
   const { user, isLoading, isAuthenticated, signOut } = useAuth();
 
+  const {
+    verification,
+    isVerified,
+    isLoading: verificationLoading,
+  } = useStudentVerification();
+
   const [loggingOut, setLoggingOut] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -46,7 +52,7 @@ export default function LoginSuccessScreen() {
     }
   }
 
-  if (isLoading) {
+  if (isLoading || verificationLoading) {
     return (
       <SafeAreaView style={styles.centered}>
         <ActivityIndicator size="large" color={PRIMARY} />
@@ -70,9 +76,10 @@ export default function LoginSuccessScreen() {
   }
 
   const fullName =
-    typeof user.user_metadata?.full_name === "string"
+    verification?.full_name ??
+    (typeof user.user_metadata?.full_name === "string"
       ? user.user_metadata.full_name
-      : "Teman kampus";
+      : "Teman kampus");
 
   return (
     <SafeAreaView style={styles.container}>
@@ -111,30 +118,31 @@ export default function LoginSuccessScreen() {
           <Text style={styles.label}>Authentication session</Text>
 
           <Text style={styles.status}>Aktif</Text>
+
+          <View style={styles.divider} />
+
+          <Text style={styles.label}>
+            Status mahasiswa
+          </Text>
+
+          <Text style={styles.status}>
+            {isVerified ? "Terverifikasi" : "Belum terverifikasi"}
+          </Text>
         </View>
 
         <View style={styles.infoBox}>
           <GraduationCap size={24} color={PRIMARY} />
 
           <Text style={styles.infoText}>
-            Lengkapi verifikasi identitas mahasiswa untuk mengakses fitur utama
-            PinjamKampus.
+            {isVerified
+              ? "Identitas mahasiswa kamu telah terverifikasi. Kamu siap menggunakan fitur utama PinjamKampus."
+              : "Identitas mahasiswa kamu belum terverifikasi."}
           </Text>
         </View>
 
         {errorMessage !== "" && (
           <Text style={styles.errorText}>{errorMessage}</Text>
         )}
-
-        <Pressable
-          style={styles.verificationButton}
-          disabled={loggingOut}
-          onPress={() => router.push("/student-identity")}
-        >
-          <GraduationCap size={20} color="#FFFFFF" />
-
-          <Text style={styles.buttonText}>Verifikasi Identitas Mahasiswa</Text>
-        </Pressable>
 
         <Pressable
           style={[styles.button, loggingOut && { opacity: 0.65 }]}
@@ -152,7 +160,9 @@ export default function LoginSuccessScreen() {
           )}
         </Pressable>
 
-        <Text style={styles.footer}>PinjamKampus — Authentication Testing</Text>
+        <Text style={styles.footer}>
+          PinjamKampus — Berbagi Lebih Mudah
+        </Text>
       </View>
     </SafeAreaView>
   );

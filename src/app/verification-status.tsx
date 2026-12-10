@@ -1,39 +1,34 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 
 import {
-    ActivityIndicator,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 
-import { useFocusEffect, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import {
-    ArrowRight,
-    CircleX,
-    Clock,
-    Info,
-    LogOut,
-    RefreshCw,
-    Shield,
-    ShieldCheck,
+  ArrowRight,
+  CircleX,
+  Clock,
+  Info,
+  LogOut,
+  RefreshCw,
+  Shield,
+  ShieldCheck,
 } from "lucide-react-native";
 
 import Logo from "../components/branding/Logo";
 
 import { useAuth } from "../providers/AuthProvider";
 
-import { studentVerificationService } from "../services/student-verification.service";
-
-import type {
-    StudentVerification,
-    VerificationStatus,
-} from "../types/student-verification";
+import { useStudentVerification } from "../providers/StudentVerificationProvider";
 
 import { clearStudentIdentityDraft } from "../utils/student-verification-draft";
 
@@ -98,80 +93,21 @@ export default function VerificationStatusScreen() {
 
   const { user, isLoading, isAuthenticated, signOut } = useAuth();
 
-  const userId = user?.id;
-
-  const [result, setResult] = useState<{
-    userId: string;
-    verification: StudentVerification | null;
-  } | null>(null);
-
-  const [loadingVerification, setLoadingVerification] = useState(true);
+  const {
+    verification,
+    status: providerStatus,
+    isLoading: loadingVerification,
+    error: fetchError,
+    refreshVerification,
+  } = useStudentVerification();
 
   const [loggingOut, setLoggingOut] = useState(false);
-
-  const [fetchError, setFetchError] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
-  const [refreshKey, setRefreshKey] = useState(0);
-
-  const verification =
-    result?.userId === userId ? (result?.verification ?? null) : null;
-
-  const status: VerificationStatus = verification?.status ?? "unverified";
+  const status = providerStatus ?? "unverified";
 
   const config = STATUS_CONFIG[status];
   const StatusIcon = config.Icon;
-
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-
-      if (!userId || isLoading || !isAuthenticated) {
-        return;
-      }
-
-      async function loadVerification() {
-        try {
-          setLoadingVerification(true);
-          setFetchError("");
-
-          const data = await studentVerificationService.getLatestVerification();
-
-          if (!active || !userId) return;
-
-          if (data && data.user_id !== userId) {
-            throw new Error("Invalid verification owner");
-          }
-
-          setResult({
-            userId,
-            verification: data ?? null,
-          });
-        } catch {
-          if (active) {
-            setFetchError(
-              "Gagal mengambil status verifikasi. Periksa koneksi internet dan coba lagi.",
-            );
-          }
-        } finally {
-          if (active) {
-            setLoadingVerification(false);
-          }
-        }
-      }
-
-      void loadVerification();
-
-      return () => {
-        active = false;
-      };
-    }, [userId, isLoading, isAuthenticated, refreshKey]),
-  );
-
-  function refreshVerification() {
-    setLoadingVerification(true);
-    setRefreshKey((previous) => previous + 1);
-  }
 
   async function handleLogout() {
     if (loggingOut) return;
@@ -192,18 +128,17 @@ export default function VerificationStatusScreen() {
     }
   }
 
-  function handleMainAction() {
+  async function handleMainAction() {
     if (loadingVerification || loggingOut || fetchError) {
       return;
     }
 
     if (status === "pending") {
-      refreshVerification();
+      await refreshVerification();
       return;
     }
 
     if (status === "verified") {
-      // Halaman sementara sebelum Home Screen dibuat.
       router.replace("/login-success");
       return;
     }
@@ -262,7 +197,7 @@ export default function VerificationStatusScreen() {
     );
   }
 
-  if (fetchError || result?.userId !== userId) {
+  if (fetchError || providerStatus === null) {
     return (
       <SafeAreaView style={styles.centered}>
         <CircleX size={48} color="#B91C1C" />

@@ -1,18 +1,23 @@
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AuthProvider } from "../providers/AuthProvider";
+
+import { StudentVerificationProvider } from "../providers/StudentVerificationProvider";
+
+import AuthGuard from "../components/auth/AuthGuard";
 
 import {
-  useFonts,
   PlusJakartaSans_400Regular,
   PlusJakartaSans_500Medium,
   PlusJakartaSans_600SemiBold,
   PlusJakartaSans_700Bold,
   PlusJakartaSans_800ExtraBold,
-} from '@expo-google-fonts/plus-jakarta-sans';
+  useFonts,
+} from "@expo-google-fonts/plus-jakarta-sans";
 
-import { COLORS } from '../constants/colors';
+import { COLORS } from "../constants/colors";
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -33,17 +38,23 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
+      <AuthProvider>
+        <StudentVerificationProvider>
+          <StatusBar style="dark" />
 
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: {
-            backgroundColor: COLORS.background,
-          },
-          animation: 'slide_from_right',
-        }}
-      />
+          <AuthGuard>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: {
+                  backgroundColor: COLORS.background,
+                },
+                animation: "slide_from_right",
+              }}
+            />
+          </AuthGuard>
+        </StudentVerificationProvider>
+      </AuthProvider>
     </SafeAreaProvider>
   );
 }

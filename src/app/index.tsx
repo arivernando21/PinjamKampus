@@ -1,25 +1,32 @@
+import { Redirect, useRouter } from "expo-router";
+import { ArrowRight } from "lucide-react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useAuth } from "../providers/AuthProvider";
 
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { useRouter } from 'expo-router';
-import { ArrowRight } from 'lucide-react-native';
+import Logo from "../components/branding/Logo";
+import WelcomeIllustration from "../components/branding/WelcomeIllustration";
+import Button from "../components/ui/Button";
+import Screen from "../components/ui/Screen";
 
-import Button from '../components/ui/Button';
-import Screen from '../components/ui/Screen';
-import Logo from '../components/branding/Logo';
-import WelcomeIllustration from '../components/branding/WelcomeIllustration';
-
-import { COLORS } from '../constants/colors';
-import { FONTS } from '../constants/typography';
-import { SPACING } from '../constants/spacing';
+import { COLORS } from "../constants/colors";
+import { SPACING } from "../constants/spacing";
+import { FONTS } from "../constants/typography";
 
 export default function WelcomeScreen() {
   const router = useRouter();
+
+  const { isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator
+          size="large"
+          color={COLORS.primary}
+        />
+      </View>
+    );
+  }
 
   return (
     <Screen>
@@ -39,50 +46,35 @@ export default function WelcomeScreen() {
           <View style={styles.badge}>
             <View style={styles.badgeDot} />
 
-            <Text style={styles.badgeText}>
-              HEMAT BARENG TEMAN KAMPUS
-            </Text>
+            <Text style={styles.badgeText}>HEMAT BARENG TEMAN KAMPUS</Text>
           </View>
 
           <Text style={styles.title}>
-            Nggak harus beli,{' '}
-            <Text style={styles.highlight}>
-              pinjam aja.
-            </Text>
+            Nggak harus beli, <Text style={styles.highlight}>pinjam aja.</Text>
           </Text>
 
           <Text style={styles.subtitle}>
-            Temukan barang kebutuhan kuliah,
-            pinjam dari teman satu kampus,
-            dan berbagi dengan mudah dan aman.
+            Temukan barang kebutuhan kuliah, pinjam dari teman satu kampus, dan
+            berbagi dengan mudah dan aman.
           </Text>
         </View>
 
         <View style={styles.footer}>
           <Button
             title="Mulai sekarang"
-            onPress={() => router.push('/onboarding')}
-            icon={
-              <ArrowRight
-                size={20}
-                color={COLORS.white}
-              />
-            }
+            onPress={() => router.push("/onboarding")}
+            icon={<ArrowRight size={20} color={COLORS.white} />}
           />
 
           <View style={styles.loginRow}>
-            <Text style={styles.loginText}>
-              Sudah punya akun?
-            </Text>
+            <Text style={styles.loginText}>Sudah punya akun?</Text>
 
             <Pressable
               accessibilityRole="link"
-              onPress={() => router.push('/login')}
+              onPress={() => router.push("/login")}
               hitSlop={10}
             >
-              <Text style={styles.loginLink}>
-                Masuk
-              </Text>
+              <Text style={styles.loginLink}>Masuk</Text>
             </Pressable>
           </View>
 
@@ -103,12 +95,12 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    alignItems: 'center',
+    alignItems: "center",
     marginBottom: SPACING.xxl,
   },
 
   hero: {
-    alignItems: 'center',
+    alignItems: "center",
     marginBottom: SPACING.xl,
   },
 
@@ -117,9 +109,9 @@ const styles = StyleSheet.create({
   },
 
   badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
     gap: 6,
     backgroundColor: COLORS.primaryLight,
     paddingHorizontal: 10,
@@ -161,16 +153,16 @@ const styles = StyleSheet.create({
   },
 
   footer: {
-    marginTop: 'auto',
+    marginTop: "auto",
     paddingTop: SPACING.xxl,
     gap: SPACING.lg,
   },
 
   loginRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    flexWrap: "wrap",
     gap: 5,
   },
 
@@ -190,6 +182,13 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.medium,
     fontSize: 11,
     color: COLORS.textSecondary,
-    textAlign: 'center',
+    textAlign: "center",
+  },
+
+  loadingContainer: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+    justifyContent: "center",
+    alignItems: "center",
   },
 });

@@ -1,4 +1,3 @@
-
 import {
   useEffect,
   useState,
@@ -28,6 +27,7 @@ import {
 
 import {
   formatBorrowingDate,
+  formatBorrowingTimestamp,
 } from "../../utils/borrowing-date";
 
 import BorrowingStatusBadge from
@@ -128,6 +128,8 @@ export default function BorrowingCard({
         </Text>
       </View>
 
+      {borrowing.status === "return_requested" && <Text style={styles.date}>Menunggu konfirmasi pemilik{borrowing.return_requested_at ? ` · ${formatBorrowingTimestamp(borrowing.return_requested_at)}` : ""}</Text>}
+      {borrowing.status === "completed" && <Text style={styles.link}>Selesai: {formatBorrowingTimestamp(borrowing.completed_at)}</Text>}
       <View style={styles.divider} />
 
       <View style={styles.footer}>

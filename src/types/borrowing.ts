@@ -1,4 +1,3 @@
-
 import type { Item } from "./item";
 
 export type BorrowingStatus =
@@ -68,7 +67,7 @@ export const BORROWING_STATUS_LABELS:
     rejected: "Ditolak",
     cancelled: "Dibatalkan",
     active: "Sedang dipinjam",
-    return_requested: "Menunggu pengembalian",
+    return_requested: "Menunggu konfirmasi",
     completed: "Selesai",
   };
 

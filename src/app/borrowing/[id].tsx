@@ -1,4 +1,3 @@
-
 import {
   useCallback,
   useRef,
@@ -54,6 +53,9 @@ import {
 
 import BorrowingStatusBadge from
   "../../components/borrowing/BorrowingStatusBadge";
+
+import BorrowingTracker from "../../components/borrowing/BorrowingTracker";
+import BorrowingTimeline from "../../components/borrowing/BorrowingTimeline";
 
 const PRIMARY = "#167D57";
 
@@ -278,6 +280,22 @@ export default function BorrowingDetailScreen() {
     );
   }
 
+  function handleReturn() {
+    if (!borrowing || !isBorrower || borrowing.status !== "active") return;
+    Alert.alert("Ajukan pengembalian?", "Ajukan setelah barang diserahkan kepada pemilik. Barang tetap berstatus dipinjam sampai pemilik mengonfirmasi.", [
+      { text: "Kembali", style: "cancel" },
+      { text: "Ajukan", onPress: () => void runAction(() => borrowingService.requestReturn(borrowing.id), "Pengembalian diajukan. Menunggu konfirmasi pemilik.") },
+    ]);
+  }
+
+  function handleConfirmReturn() {
+    if (!borrowing || !isOwner || borrowing.status !== "return_requested") return;
+    Alert.alert("Barang sudah kembali?", "Pastikan barang benar-benar diterima dan kondisinya sudah diperiksa. Konfirmasi akan menyelesaikan transaksi dan membuka kembali barang di katalog.", [
+      { text: "Belum", style: "cancel" },
+      { text: "Konfirmasi", onPress: () => void runAction(() => borrowingService.confirmReturn(borrowing.id), "Peminjaman selesai. Barang tersedia kembali.") },
+    ]);
+  }
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
@@ -474,6 +492,9 @@ export default function BorrowingDetailScreen() {
             )}
           </View>
 
+          <BorrowingTracker borrowing={borrowing} />
+          <BorrowingTimeline borrowing={borrowing} />
+
           {borrowing.rejection_reason && (
             <View style={styles.card}>
               <Text style={styles.label}>
@@ -617,20 +638,24 @@ export default function BorrowingDetailScreen() {
 
           {borrowing.status === "active" && (
             <View style={styles.activeCard}>
-              <CheckCircle2
-                size={34}
-                color={PRIMARY}
-              />
-
-              <Text style={styles.title}>
-                Peminjaman aktif
-              </Text>
-
-              <Text style={styles.body}>
-                Barang sedang dipinjam.
-                Pastikan barang dikembalikan
-                sesuai tanggal yang disepakati.
-              </Text>
+              <CheckCircle2 size={34} color={PRIMARY} />
+              <Text style={styles.title}>Peminjaman aktif</Text>
+              <Text style={styles.body}>{isBorrower ? "Serahkan barang kepada pemilik, lalu ajukan pengembalian." : "Menunggu peminjam mengembalikan barang."}</Text>
+              {isBorrower && <Pressable disabled={busy} style={[styles.button, busy && { opacity: 0.5 }]} onPress={handleReturn}><Text style={styles.buttonText}>Ajukan pengembalian</Text></Pressable>}
+            </View>
+          )}
+          {borrowing.status === "return_requested" && (
+            <View style={styles.card}>
+              <Text style={styles.title}>Menunggu konfirmasi pengembalian</Text>
+              <Text style={styles.body}>{isOwner ? "Periksa barang yang dikembalikan sebelum mengonfirmasi." : "Pemilik perlu mengonfirmasi penerimaan barang."}</Text>
+              {isOwner && <Pressable disabled={busy} style={[styles.button, busy && { opacity: 0.5 }]} onPress={handleConfirmReturn}><Text style={styles.buttonText}>Konfirmasi pengembalian</Text></Pressable>}
+            </View>
+          )}
+          {borrowing.status === "completed" && (
+            <View style={styles.activeCard}>
+              <CheckCircle2 size={34} color={PRIMARY} />
+              <Text style={styles.title}>Peminjaman selesai!</Text>
+              <Text style={styles.body}>Pengembalian telah dikonfirmasi oleh pemilik.</Text>
             </View>
           )}
 

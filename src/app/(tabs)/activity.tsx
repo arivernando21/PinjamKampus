@@ -1,4 +1,3 @@
-
 import {
   useCallback,
   useState,
@@ -44,6 +43,8 @@ import BorrowingCard from
   "../../components/borrowing/BorrowingCard";
 
 type Tab = "borrower" | "owner";
+type Filter = "ongoing" | "history";
+const isHistory = (item: BorrowingWithItem) => ["completed", "rejected", "cancelled"].includes(item.status);
 
 const PRIMARY = "#167D57";
 
@@ -54,6 +55,8 @@ export default function ActivityScreen() {
 
   const [tab, setTab] =
     useState<Tab>("borrower");
+
+  const [filter, setFilter] = useState<Filter>("ongoing");
 
   const [myBorrowings, setMyBorrowings] =
     useState<BorrowingWithItem[]>([]);
@@ -119,14 +122,16 @@ export default function ActivityScreen() {
     }, [retry, session?.user.id]),
   );
 
-  const data =
+  const roleData =
     tab === "borrower"
       ? myBorrowings
       : incoming;
 
+  const data = roleData.filter(item => filter === "history" ? isHistory(item) : !isHistory(item));
+
   const pendingCount =
     incoming.filter(
-      (item) => item.status === "pending",
+      (item) => item.status === "pending" || item.status === "return_requested",
     ).length;
 
   function refresh() {
@@ -192,6 +197,14 @@ export default function ActivityScreen() {
               : ""}
           </Text>
         </Pressable>
+      </View>
+
+      <View style={[styles.tabs, { marginTop: 0, marginBottom: 14 }]}>
+        {(["ongoing", "history"] as const).map(value => (
+          <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: filter === value }} onPress={() => setFilter(value)} style={[styles.tab, filter === value && styles.activeTab]}>
+            <Text style={[styles.tabText, filter === value && styles.activeText]}>{value === "ongoing" ? "Berlangsung" : "Riwayat"} ({roleData.filter(item => value === "history" ? isHistory(item) : !isHistory(item)).length})</Text>
+          </Pressable>
+        ))}
       </View>
 
       {loading && !refreshing ? (
@@ -263,7 +276,7 @@ export default function ActivityScreen() {
               )}
 
               <Text style={styles.emptyTitle}>
-                {tab === "borrower"
+                {filter === "history" ? "Belum ada riwayat" : tab === "borrower"
                   ? "Belum ada peminjaman"
                   : "Belum ada permintaan"}
               </Text>
@@ -274,12 +287,12 @@ export default function ActivityScreen() {
                   { textAlign: "center" },
                 ]}
               >
-                {tab === "borrower"
+                {filter === "history" ? "Transaksi selesai, ditolak, atau dibatalkan akan muncul di sini." : tab === "borrower"
                   ? "Temukan barang yang kamu butuhkan di katalog."
                   : "Permintaan peminjaman barangmu akan muncul di sini."}
               </Text>
 
-              {tab === "borrower" && (
+              {tab === "borrower" && filter === "ongoing" && (
                 <Pressable
                   style={styles.button}
                   onPress={() =>

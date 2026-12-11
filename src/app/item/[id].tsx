@@ -1,4 +1,3 @@
-
 import {
   useCallback,
   useState,
@@ -6,6 +5,7 @@ import {
 
 import {
   ActivityIndicator,
+  Alert,
   Image,
   Pressable,
   ScrollView,
@@ -48,7 +48,7 @@ export default function ItemDetailScreen() {
   const { id } =
     useLocalSearchParams<{ id: string }>();
 
-  const { user } = useAuth();
+  const { session, user } = useAuth();
   const { isVerified } = useStudentVerification();
 
   const userId = user?.id;
@@ -128,6 +128,43 @@ export default function ItemDetailScreen() {
     }, [id, userId, isVerified, retryCount]),
   );
 
+  function handleBorrowRequest() {
+    if (!item) return;
+
+    if (!session || !userId || session.user.id !== userId || !isVerified) {
+      Alert.alert(
+        "Akses tidak tersedia",
+        "Silakan masuk sebagai mahasiswa terverifikasi.",
+      );
+      return;
+    }
+
+    if (item.owner_id === userId) {
+      Alert.alert(
+        "Barang milikmu",
+        "Kamu tidak dapat meminjam barang sendiri.",
+      );
+
+      return;
+    }
+
+    if (item.status !== "available") {
+      Alert.alert(
+        "Barang tidak tersedia",
+        "Barang sedang dipesan atau dipinjam.",
+      );
+
+      return;
+    }
+
+    router.push({
+      pathname: "/borrowing/request/[id]",
+      params: {
+        id: item.id,
+      },
+    });
+  }
+
   function handleBack() {
     if (router.canGoBack()) {
       router.back();
@@ -138,6 +175,10 @@ export default function ItemDetailScreen() {
 
   const isOwner = item?.owner_id === userId;
   const available = item?.status === "available";
+  const canBorrow = Boolean(
+    item && available && !isOwner && isVerified &&
+    userId && session?.user.id === userId,
+  );
 
   const statusLabel =
     item?.status === "available"
@@ -321,8 +362,14 @@ export default function ItemDetailScreen() {
 
           <View style={styles.footer}>
             <Pressable
-              disabled
-              style={styles.disabledButton}
+              disabled={!canBorrow}
+              onPress={handleBorrowRequest}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !canBorrow }}
+              style={[
+                styles.borrowButton,
+                !canBorrow && styles.disabledButton,
+              ]}
             >
               <Text style={styles.buttonText}>
                 {isOwner
@@ -333,9 +380,9 @@ export default function ItemDetailScreen() {
               </Text>
             </Pressable>
 
-            {!isOwner && available && (
+            {canBorrow && (
               <Text style={styles.footerNote}>
-                Fitur peminjaman segera tersedia.
+                Pengajuan memerlukan persetujuan pemilik barang.
               </Text>
             )}
           </View>
@@ -526,12 +573,16 @@ const styles = StyleSheet.create({
     gap: 8,
   },
 
-  disabledButton: {
-    backgroundColor: "#A5BCAF",
+  borrowButton: {
+    backgroundColor: PRIMARY,
     minHeight: 54,
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
+  },
+
+  disabledButton: {
+    backgroundColor: "#A5BCAF",
   },
 
   buttonText: {

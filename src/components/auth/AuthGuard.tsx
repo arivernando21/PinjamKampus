@@ -34,6 +34,16 @@ const PROTECTED_ROUTES = [
   "/profile",
 ];
 
+function isProtectedRoute(
+  pathname: string,
+): boolean {
+  return (
+    PROTECTED_ROUTES.includes(pathname) ||
+    pathname.startsWith("/item/") ||
+    pathname.startsWith("/borrowing/")
+  );
+}
+
 const GUEST_ROUTES = [
   "/",
   "/onboarding",
@@ -104,9 +114,7 @@ export default function AuthGuard({ children }: AuthGuardProps) {
         // 2. Pengguna belum login.
         if (!session) {
           if (
-            PROTECTED_ROUTES.includes(pathname) ||
-            pathname.startsWith("/item/") ||
-            pathname === "/item" ||
+            isProtectedRoute(pathname) ||
             pathname === "/reset-password"
           ) {
             redirecting = true;

@@ -38,12 +38,15 @@ import { useStudentVerification } from "../../providers/StudentVerificationProvi
 
 import type { Item } from "../../types/item";
 
+import { ReputationPanel, useRestriction } from "../../components/trust/TrustPanels";
+
 const PRIMARY = "#167D57";
 const TEXT = "#192D24";
 const MUTED = "#64748B";
 
 export default function ItemDetailScreen() {
   const router = useRouter();
+  const restriction = useRestriction();
 
   const { id } =
     useLocalSearchParams<{ id: string }>();
@@ -129,7 +132,7 @@ export default function ItemDetailScreen() {
   );
 
   function handleBorrowRequest() {
-    if (!item) return;
+    if (!item || restriction.loading || restriction.error || restriction.data?.is_restricted !== false) return;
 
     if (!session || !userId || session.user.id !== userId || !isVerified) {
       Alert.alert(
@@ -176,7 +179,7 @@ export default function ItemDetailScreen() {
   const isOwner = item?.owner_id === userId;
   const available = item?.status === "available";
   const canBorrow = Boolean(
-    item && available && !isOwner && isVerified &&
+    item && available && !isOwner && isVerified && restriction.data?.is_restricted === false && !restriction.loading && !restriction.error &&
     userId && session?.user.id === userId,
   );
 
@@ -347,6 +350,7 @@ export default function ItemDetailScreen() {
               </View>
             </View>
 
+            <ReputationPanel userId={item.owner_id} title="Reputasi pemilik barang" />
             <View style={styles.securityBox}>
               <ShieldCheck
                 size={25}
@@ -380,6 +384,7 @@ export default function ItemDetailScreen() {
               </Text>
             </Pressable>
 
+            {!isOwner && available && (restriction.loading || restriction.error || restriction.data?.is_restricted) && <Text style={styles.footerNote} onPress={restriction.error ? restriction.retry : undefined}>{restriction.loading ? "Memeriksa status akun..." : restriction.error ? "Status akun gagal diperiksa. Ketuk untuk coba lagi." : "Akun dibatasi untuk peminjaman baru."}</Text>}
             {canBorrow && (
               <Text style={styles.footerNote}>
                 Pengajuan memerlukan persetujuan pemilik barang.

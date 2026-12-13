@@ -34,15 +34,21 @@ const PROTECTED_ROUTES = [
   "/profile",
 ];
 
+
 function isProtectedRoute(
   pathname: string,
 ): boolean {
   return (
     PROTECTED_ROUTES.includes(pathname) ||
     pathname.startsWith("/item/") ||
-    pathname.startsWith("/borrowing/")
+    pathname.startsWith("/borrowing/") ||
+    pathname === "/reports" ||
+    pathname.startsWith("/reports/") ||
+    pathname === "/review" ||
+    pathname.startsWith("/review/")
   );
 }
+
 
 const GUEST_ROUTES = [
   "/",

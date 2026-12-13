@@ -1,4 +1,3 @@
-
 import {
   useEffect,
   useRef,
@@ -68,10 +67,13 @@ import {
   toDateString,
 } from "../../../utils/borrowing-date";
 
+import { RestrictionPanel, useRestriction } from "../../../components/trust/TrustPanels";
+
 const PRIMARY = "#167D57";
 
 export default function BorrowingRequestScreen() {
   const router = useRouter();
+  const restriction = useRestriction();
 
   const { id } =
     useLocalSearchParams<{ id: string }>();
@@ -237,6 +239,7 @@ export default function BorrowingRequestScreen() {
       return;
     }
 
+    if (restriction.loading || restriction.error || restriction.data?.is_restricted !== false) return;
     if (!validateForm()) return;
 
     submittingRef.current = true;
@@ -335,6 +338,8 @@ export default function BorrowingRequestScreen() {
             </Text>
           </Pressable>
         </View>
+      ) : restriction.loading || restriction.error || restriction.data?.is_restricted !== false ? (
+        <View style={styles.content}><RestrictionPanel state={restriction} /></View>
       ) : unavailable || ownItem ? (
         <View style={styles.center}>
           <Package

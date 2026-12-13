@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 import {
@@ -24,10 +23,13 @@ import {
 import { useAuth } from "../../providers/AuthProvider";
 import { useStudentVerification } from "../../providers/StudentVerificationProvider";
 
+import { ReputationPanel, RestrictionPanel, useRestriction } from "../../components/trust/TrustPanels";
+
 const PRIMARY = "#167D57";
 
 export default function ProfileScreen() {
   const router = useRouter();
+  const restriction = useRestriction();
 
   const { user, signOut } = useAuth();
 
@@ -175,6 +177,9 @@ export default function ProfileScreen() {
           ))}
         </View>
 
+        {isVerified && user?.id && <ReputationPanel userId={user.id} />}
+        {isVerified && <RestrictionPanel state={restriction} />}
+        <Pressable style={styles.card} onPress={() => router.push("/reports")}><Text style={styles.cardTitle}>Laporan saya ›</Text></Pressable>
         <Pressable
           style={[
             styles.logoutButton,

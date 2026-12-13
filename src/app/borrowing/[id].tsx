@@ -1,8 +1,4 @@
-import {
-  useCallback,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useRef, useState } from "react";
 
 import {
   ActivityIndicator,
@@ -15,15 +11,9 @@ import {
   View,
 } from "react-native";
 
-import {
-  useFocusEffect,
-  useLocalSearchParams,
-  useRouter,
-} from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 
-import {
-  SafeAreaView,
-} from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import {
   ArrowLeft,
@@ -34,64 +24,49 @@ import {
   ShieldCheck,
 } from "lucide-react-native";
 
-import {
-  useAuth,
-} from "../../providers/AuthProvider";
+import { useAuth } from "../../providers/AuthProvider";
 
-import {
-  borrowingService,
-} from "../../services/borrowing.service";
+import { borrowingService } from "../../services/borrowing.service";
 
-import type {
-  BorrowingWithItem,
-} from "../../types/borrowing";
+import type { BorrowingWithItem } from "../../types/borrowing";
 
-import {
-  formatBorrowingDate,
-  getTodayWib,
-} from "../../utils/borrowing-date";
+import { formatBorrowingDate, getTodayWib } from "../../utils/borrowing-date";
 
-import BorrowingStatusBadge from
-  "../../components/borrowing/BorrowingStatusBadge";
+import BorrowingStatusBadge from "../../components/borrowing/BorrowingStatusBadge";
 
-import BorrowingTracker from "../../components/borrowing/BorrowingTracker";
 import BorrowingTimeline from "../../components/borrowing/BorrowingTimeline";
+import BorrowingTracker from "../../components/borrowing/BorrowingTracker";
+
+import ReviewCard from "../../components/trust/ReviewCard";
+
+import ReportPanel from "../../components/trust/ReportPanel";
 
 const PRIMARY = "#167D57";
 
 export default function BorrowingDetailScreen() {
   const router = useRouter();
 
-  const { id } =
-    useLocalSearchParams<{ id: string }>();
+  const { id } = useLocalSearchParams<{ id: string }>();
 
   const { session } = useAuth();
 
-  const [borrowing, setBorrowing] =
-    useState<BorrowingWithItem | null>(null);
+  const [borrowing, setBorrowing] = useState<BorrowingWithItem | null>(null);
 
-  const [loading, setLoading] =
-    useState(true);
+  const [loading, setLoading] = useState(true);
 
-  const [error, setError] =
-    useState("");
+  const [error, setError] = useState("");
 
-  const [retry, setRetry] =
-    useState(0);
+  const [retry, setRetry] = useState(0);
 
-  const [busy, setBusy] =
-    useState(false);
+  const [busy, setBusy] = useState(false);
 
   const busyRef = useRef(false);
 
-  const [showReject, setShowReject] =
-    useState(false);
+  const [showReject, setShowReject] = useState(false);
 
-  const [reason, setReason] =
-    useState("");
+  const [reason, setReason] = useState("");
 
-  const [showAgreement, setShowAgreement] =
-    useState(false);
+  const [showAgreement, setShowAgreement] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -103,14 +78,10 @@ export default function BorrowingDetailScreen() {
 
         try {
           if (!id) {
-            throw new Error(
-              "ID transaksi tidak valid.",
-            );
+            throw new Error("ID transaksi tidak valid.");
           }
 
-          const result =
-            await borrowingService
-              .getBorrowingById(id);
+          const result = await borrowingService.getBorrowingById(id);
 
           if (!cancelled) {
             setBorrowing(result);
@@ -120,9 +91,7 @@ export default function BorrowingDetailScreen() {
             setBorrowing(null);
 
             setError(
-              e instanceof Error
-                ? e.message
-                : "Gagal memuat transaksi.",
+              e instanceof Error ? e.message : "Gagal memuat transaksi.",
             );
           }
         } finally {
@@ -142,23 +111,16 @@ export default function BorrowingDetailScreen() {
 
   const userId = session?.user.id;
 
-  const isOwner =
-    borrowing?.owner_id === userId;
+  const isOwner = borrowing?.owner_id === userId;
 
-  const isBorrower =
-    borrowing?.borrower_id === userId;
+  const isBorrower = borrowing?.borrower_id === userId;
 
   const today = getTodayWib();
 
   const canPickup =
-    borrowing &&
-    today >= borrowing.start_date &&
-    today < borrowing.due_date;
+    borrowing && today >= borrowing.start_date && today < borrowing.due_date;
 
-  async function runAction(
-    action: () => Promise<void>,
-    message: string,
-  ) {
+  async function runAction(action: () => Promise<void>, message: string) {
     if (busyRef.current) return;
 
     busyRef.current = true;
@@ -174,9 +136,7 @@ export default function BorrowingDetailScreen() {
     } catch (e) {
       Alert.alert(
         "Tindakan gagal",
-        e instanceof Error
-          ? e.message
-          : "Silakan coba lagi.",
+        e instanceof Error ? e.message : "Silakan coba lagi.",
       );
     } finally {
       setRetry((n) => n + 1);
@@ -197,11 +157,7 @@ export default function BorrowingDetailScreen() {
           text: "Setujui",
           onPress: () =>
             void runAction(
-              () =>
-                borrowingService
-                  .approveRequest(
-                    borrowing.id,
-                  ),
+              () => borrowingService.approveRequest(borrowing.id),
               "Permintaan berhasil disetujui.",
             ),
         },
@@ -213,20 +169,13 @@ export default function BorrowingDetailScreen() {
     if (!borrowing) return;
 
     if (reason.trim().length < 3) {
-      Alert.alert(
-        "Alasan wajib diisi",
-        "Masukkan minimal 3 karakter.",
-      );
+      Alert.alert("Alasan wajib diisi", "Masukkan minimal 3 karakter.");
 
       return;
     }
 
     void runAction(
-      () =>
-        borrowingService.rejectRequest(
-          borrowing.id,
-          reason,
-        ),
+      () => borrowingService.rejectRequest(borrowing.id, reason),
       "Permintaan berhasil ditolak.",
     );
   }
@@ -244,11 +193,7 @@ export default function BorrowingDetailScreen() {
           style: "destructive",
           onPress: () =>
             void runAction(
-              () =>
-                borrowingService
-                  .cancelRequest(
-                    borrowing.id,
-                  ),
+              () => borrowingService.cancelRequest(borrowing.id),
               "Pengajuan berhasil dibatalkan.",
             ),
         },
@@ -268,11 +213,7 @@ export default function BorrowingDetailScreen() {
           text: "Sudah diterima",
           onPress: () =>
             void runAction(
-              () =>
-                borrowingService
-                  .confirmPickup(
-                    borrowing.id,
-                  ),
+              () => borrowingService.confirmPickup(borrowing.id),
               "Peminjaman sekarang aktif.",
             ),
         },
@@ -282,18 +223,41 @@ export default function BorrowingDetailScreen() {
 
   function handleReturn() {
     if (!borrowing || !isBorrower || borrowing.status !== "active") return;
-    Alert.alert("Ajukan pengembalian?", "Ajukan setelah barang diserahkan kepada pemilik. Barang tetap berstatus dipinjam sampai pemilik mengonfirmasi.", [
-      { text: "Kembali", style: "cancel" },
-      { text: "Ajukan", onPress: () => void runAction(() => borrowingService.requestReturn(borrowing.id), "Pengembalian diajukan. Menunggu konfirmasi pemilik.") },
-    ]);
+    Alert.alert(
+      "Ajukan pengembalian?",
+      "Ajukan setelah barang diserahkan kepada pemilik. Barang tetap berstatus dipinjam sampai pemilik mengonfirmasi.",
+      [
+        { text: "Kembali", style: "cancel" },
+        {
+          text: "Ajukan",
+          onPress: () =>
+            void runAction(
+              () => borrowingService.requestReturn(borrowing.id),
+              "Pengembalian diajukan. Menunggu konfirmasi pemilik.",
+            ),
+        },
+      ],
+    );
   }
 
   function handleConfirmReturn() {
-    if (!borrowing || !isOwner || borrowing.status !== "return_requested") return;
-    Alert.alert("Barang sudah kembali?", "Pastikan barang benar-benar diterima dan kondisinya sudah diperiksa. Konfirmasi akan menyelesaikan transaksi dan membuka kembali barang di katalog.", [
-      { text: "Belum", style: "cancel" },
-      { text: "Konfirmasi", onPress: () => void runAction(() => borrowingService.confirmReturn(borrowing.id), "Peminjaman selesai. Barang tersedia kembali.") },
-    ]);
+    if (!borrowing || !isOwner || borrowing.status !== "return_requested")
+      return;
+    Alert.alert(
+      "Barang sudah kembali?",
+      "Pastikan barang benar-benar diterima dan kondisinya sudah diperiksa. Konfirmasi akan menyelesaikan transaksi dan membuka kembali barang di katalog.",
+      [
+        { text: "Belum", style: "cancel" },
+        {
+          text: "Konfirmasi",
+          onPress: () =>
+            void runAction(
+              () => borrowingService.confirmReturn(borrowing.id),
+              "Peminjaman selesai. Barang tersedia kembali.",
+            ),
+        },
+      ],
+    );
   }
 
   return (
@@ -310,26 +274,17 @@ export default function BorrowingDetailScreen() {
             }
           }}
         >
-          <ArrowLeft
-            size={24}
-            color="#192D24"
-          />
+          <ArrowLeft size={24} color="#192D24" />
         </Pressable>
 
-        <Text style={styles.headerTitle}>
-          Detail transaksi
-        </Text>
+        <Text style={styles.headerTitle}>Detail transaksi</Text>
       </View>
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator
-            size="large"
-            color={PRIMARY}
-          />
+          <ActivityIndicator size="large" color={PRIMARY} />
         </View>
-      ) : error || !borrowing ||
-        (!isOwner && !isBorrower) ? (
+      ) : error || !borrowing || (!isOwner && !isBorrower) ? (
         <View style={styles.center}>
           <Text style={styles.body}>
             {error || "Transaksi tidak tersedia."}
@@ -337,13 +292,9 @@ export default function BorrowingDetailScreen() {
 
           <Pressable
             style={styles.button}
-            onPress={() =>
-              setRetry((n) => n + 1)
-            }
+            onPress={() => setRetry((n) => n + 1)}
           >
-            <Text style={styles.buttonText}>
-              Coba lagi
-            </Text>
+            <Text style={styles.buttonText}>Coba lagi</Text>
           </Pressable>
         </View>
       ) : (
@@ -352,132 +303,86 @@ export default function BorrowingDetailScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.card}>
-            <BorrowingStatusBadge
-              status={borrowing.status}
-            />
+            <BorrowingStatusBadge status={borrowing.status} />
 
-            <Text style={styles.caption}>
-              ID: {borrowing.id}
-            </Text>
+            <Text style={styles.caption}>ID: {borrowing.id}</Text>
 
             <Text style={styles.green}>
-              {isOwner
-                ? "Kamu adalah pemilik barang"
-                : "Kamu adalah peminjam"}
+              {isOwner ? "Kamu adalah pemilik barang" : "Kamu adalah peminjam"}
             </Text>
           </View>
 
           <View style={styles.card}>
             <View style={styles.row}>
-              <Package
-                size={34}
-                color={PRIMARY}
-              />
+              <Package size={34} color={PRIMARY} />
 
               <View style={{ flex: 1 }}>
                 <Text style={styles.title}>
-                  {borrowing.item?.name ??
-                    "Barang peminjaman"}
+                  {borrowing.item?.name ?? "Barang peminjaman"}
                 </Text>
 
-                <Text style={styles.green}>
-                  Gratis dipinjam
-                </Text>
+                <Text style={styles.green}>Gratis dipinjam</Text>
               </View>
             </View>
 
             <View style={styles.divider} />
 
             <View style={styles.row}>
-              <MapPin
-                size={20}
-                color={PRIMARY}
-              />
+              <MapPin size={20} color={PRIMARY} />
 
-              <Text
-                style={[
-                  styles.body,
-                  { flex: 1 },
-                ]}
-              >
-                {borrowing.item
-                  ?.pickup_location ??
-                  "Lokasi tidak tersedia"}
+              <Text style={[styles.body, { flex: 1 }]}>
+                {borrowing.item?.pickup_location ?? "Lokasi tidak tersedia"}
               </Text>
             </View>
           </View>
 
           <View style={styles.card}>
-            <Text style={styles.title}>
-              Informasi peminjaman
-            </Text>
+            <Text style={styles.title}>Informasi peminjaman</Text>
 
-            <Text style={styles.label}>
-              Tanggal pinjam
-            </Text>
+            <Text style={styles.label}>Tanggal pinjam</Text>
 
             <Text style={styles.body}>
-              {formatBorrowingDate(
-                borrowing.start_date,
-              )}
+              {formatBorrowingDate(borrowing.start_date)}
             </Text>
 
-            <Text style={styles.label}>
-              Tanggal kembali
-            </Text>
+            <Text style={styles.label}>Tanggal kembali</Text>
 
             <Text style={styles.body}>
-              {formatBorrowingDate(
-                borrowing.due_date,
-              )}
+              {formatBorrowingDate(borrowing.due_date)}
             </Text>
 
             <View style={styles.divider} />
 
-            <Text style={styles.label}>
-              Alasan peminjaman
-            </Text>
+            <Text style={styles.label}>Alasan peminjaman</Text>
 
-            <Text style={styles.body}>
-              {borrowing.purpose}
-            </Text>
+            <Text style={styles.body}>{borrowing.purpose}</Text>
           </View>
 
           <View style={styles.card}>
             <View style={styles.row}>
-              <FileCheck
-                size={26}
-                color={PRIMARY}
-              />
+              <FileCheck size={26} color={PRIMARY} />
 
               <View style={{ flex: 1 }}>
-                <Text style={styles.title}>
-                  Perjanjian digital
-                </Text>
+                <Text style={styles.title}>Perjanjian digital</Text>
 
                 <Text style={styles.green}>
-                  Disetujui - v
-                  {borrowing.agreement_version}
+                  Disetujui - v{borrowing.agreement_version}
                 </Text>
               </View>
             </View>
 
             <Text style={styles.caption}>
               Waktu persetujuan:{" "}
-              {new Date(
-                borrowing.agreement_accepted_at,
-              ).toLocaleString("id-ID", {
-                timeZone: "Asia/Jakarta",
-              })} WIB
+              {new Date(borrowing.agreement_accepted_at).toLocaleString(
+                "id-ID",
+                {
+                  timeZone: "Asia/Jakarta",
+                },
+              )}{" "}
+              WIB
             </Text>
 
-            <Pressable
-              onPress={() =>
-                setShowAgreement(
-                  !showAgreement,
-                )
-              }
-            >
+            <Pressable onPress={() => setShowAgreement(!showAgreement)}>
               <Text style={styles.green}>
                 {showAgreement
                   ? "Sembunyikan perjanjian"
@@ -486,118 +391,101 @@ export default function BorrowingDetailScreen() {
             </Pressable>
 
             {showAgreement && (
-              <Text style={styles.body}>
-                {borrowing.agreement_text.trim()}
-              </Text>
+              <Text style={styles.body}>{borrowing.agreement_text.trim()}</Text>
             )}
           </View>
 
           <BorrowingTracker borrowing={borrowing} />
           <BorrowingTimeline borrowing={borrowing} />
+          {borrowing.status === "completed" &&
+            borrowing.completed_at &&
+            userId && (
+              <ReviewCard
+                key={`review:${userId}:${borrowing.id}`}
+                borrowingId={borrowing.id}
+                isOwner={isOwner}
+              />
+            )}
 
+          {userId && (
+            <ReportPanel
+              key={`report:${userId}:${borrowing.id}`}
+              borrowing={borrowing}
+            />
+          )}
           {borrowing.rejection_reason && (
             <View style={styles.card}>
-              <Text style={styles.label}>
-                Alasan penolakan
-              </Text>
+              <Text style={styles.label}>Alasan penolakan</Text>
 
-              <Text style={styles.body}>
-                {borrowing.rejection_reason}
-              </Text>
+              <Text style={styles.body}>{borrowing.rejection_reason}</Text>
             </View>
           )}
 
-          {borrowing.status === "pending" &&
-            isOwner && (
-              <View style={styles.card}>
-                <Text style={styles.title}>
-                  Kelola permintaan
-                </Text>
+          {borrowing.status === "pending" && isOwner && (
+            <View style={styles.card}>
+              <Text style={styles.title}>Kelola permintaan</Text>
 
-                <Text style={styles.body}>
-                  Pastikan kamu siap menyerahkan
-                  barang pada tanggal yang
-                  disepakati.
-                </Text>
+              <Text style={styles.body}>
+                Pastikan kamu siap menyerahkan barang pada tanggal yang
+                disepakati.
+              </Text>
 
-                <Pressable
-                  disabled={busy}
-                  style={styles.button}
-                  onPress={confirmApprove}
-                >
-                  <Text
-                    style={styles.buttonText}
-                  >
-                    Setujui peminjaman
-                  </Text>
-                </Pressable>
+              <Pressable
+                disabled={busy}
+                style={styles.button}
+                onPress={confirmApprove}
+              >
+                <Text style={styles.buttonText}>Setujui peminjaman</Text>
+              </Pressable>
 
-                <Pressable
-                  disabled={busy}
-                  style={styles.dangerButton}
-                  onPress={() =>
-                    setShowReject(!showReject)
-                  }
-                >
-                  <Text
-                    style={styles.dangerText}
-                  >
-                    Tolak permintaan
-                  </Text>
-                </Pressable>
-
-                {showReject && (
-                  <>
-                    <TextInput
-                      value={reason}
-                      onChangeText={setReason}
-                      maxLength={300}
-                      multiline
-                      editable={!busy}
-                      placeholder="Alasan penolakan..."
-                      placeholderTextColor="#94A3B8"
-                      style={styles.input}
-                    />
-
-                    <Pressable
-                      disabled={busy}
-                      style={styles.dangerButton}
-                      onPress={confirmReject}
-                    >
-                      <Text
-                        style={styles.dangerText}
-                      >
-                        Konfirmasi penolakan
-                      </Text>
-                    </Pressable>
-                  </>
-                )}
-              </View>
-            )}
-
-          {borrowing.status === "pending" &&
-            isBorrower && (
               <Pressable
                 disabled={busy}
                 style={styles.dangerButton}
-                onPress={confirmCancel}
+                onPress={() => setShowReject(!showReject)}
               >
-                <Text style={styles.dangerText}>
-                  Batalkan pengajuan
-                </Text>
+                <Text style={styles.dangerText}>Tolak permintaan</Text>
               </Pressable>
-            )}
+
+              {showReject && (
+                <>
+                  <TextInput
+                    value={reason}
+                    onChangeText={setReason}
+                    maxLength={300}
+                    multiline
+                    editable={!busy}
+                    placeholder="Alasan penolakan..."
+                    placeholderTextColor="#94A3B8"
+                    style={styles.input}
+                  />
+
+                  <Pressable
+                    disabled={busy}
+                    style={styles.dangerButton}
+                    onPress={confirmReject}
+                  >
+                    <Text style={styles.dangerText}>Konfirmasi penolakan</Text>
+                  </Pressable>
+                </>
+              )}
+            </View>
+          )}
+
+          {borrowing.status === "pending" && isBorrower && (
+            <Pressable
+              disabled={busy}
+              style={styles.dangerButton}
+              onPress={confirmCancel}
+            >
+              <Text style={styles.dangerText}>Batalkan pengajuan</Text>
+            </Pressable>
+          )}
 
           {borrowing.status === "approved" && (
             <View style={styles.card}>
-              <ShieldCheck
-                size={34}
-                color={PRIMARY}
-              />
+              <ShieldCheck size={34} color={PRIMARY} />
 
-              <Text style={styles.title}>
-                Siap serah terima
-              </Text>
+              <Text style={styles.title}>Siap serah terima</Text>
 
               <Text style={styles.body}>
                 {isBorrower
@@ -609,25 +497,16 @@ export default function BorrowingDetailScreen() {
                 <>
                   {!canPickup && (
                     <Text style={styles.body}>
-                      Konfirmasi hanya tersedia
-                      dalam periode peminjaman.
+                      Konfirmasi hanya tersedia dalam periode peminjaman.
                     </Text>
                   )}
 
                   <Pressable
-                    disabled={
-                      busy || !canPickup
-                    }
+                    disabled={busy || !canPickup}
                     onPress={confirmPickup}
-                    style={[
-                      styles.button,
-                      !canPickup &&
-                        { opacity: 0.45 },
-                    ]}
+                    style={[styles.button, !canPickup && { opacity: 0.45 }]}
                   >
-                    <Text
-                      style={styles.buttonText}
-                    >
+                    <Text style={styles.buttonText}>
                       Konfirmasi barang diterima
                     </Text>
                   </Pressable>
@@ -640,59 +519,64 @@ export default function BorrowingDetailScreen() {
             <View style={styles.activeCard}>
               <CheckCircle2 size={34} color={PRIMARY} />
               <Text style={styles.title}>Peminjaman aktif</Text>
-              <Text style={styles.body}>{isBorrower ? "Serahkan barang kepada pemilik, lalu ajukan pengembalian." : "Menunggu peminjam mengembalikan barang."}</Text>
-              {isBorrower && <Pressable disabled={busy} style={[styles.button, busy && { opacity: 0.5 }]} onPress={handleReturn}><Text style={styles.buttonText}>Ajukan pengembalian</Text></Pressable>}
+              <Text style={styles.body}>
+                {isBorrower
+                  ? "Serahkan barang kepada pemilik, lalu ajukan pengembalian."
+                  : "Menunggu peminjam mengembalikan barang."}
+              </Text>
+              {isBorrower && (
+                <Pressable
+                  disabled={busy}
+                  style={[styles.button, busy && { opacity: 0.5 }]}
+                  onPress={handleReturn}
+                >
+                  <Text style={styles.buttonText}>Ajukan pengembalian</Text>
+                </Pressable>
+              )}
             </View>
           )}
           {borrowing.status === "return_requested" && (
             <View style={styles.card}>
               <Text style={styles.title}>Menunggu konfirmasi pengembalian</Text>
-              <Text style={styles.body}>{isOwner ? "Periksa barang yang dikembalikan sebelum mengonfirmasi." : "Pemilik perlu mengonfirmasi penerimaan barang."}</Text>
-              {isOwner && <Pressable disabled={busy} style={[styles.button, busy && { opacity: 0.5 }]} onPress={handleConfirmReturn}><Text style={styles.buttonText}>Konfirmasi pengembalian</Text></Pressable>}
+              <Text style={styles.body}>
+                {isOwner
+                  ? "Periksa barang yang dikembalikan sebelum mengonfirmasi."
+                  : "Pemilik perlu mengonfirmasi penerimaan barang."}
+              </Text>
+              {isOwner && (
+                <Pressable
+                  disabled={busy}
+                  style={[styles.button, busy && { opacity: 0.5 }]}
+                  onPress={handleConfirmReturn}
+                >
+                  <Text style={styles.buttonText}>Konfirmasi pengembalian</Text>
+                </Pressable>
+              )}
             </View>
           )}
           {borrowing.status === "completed" && (
             <View style={styles.activeCard}>
               <CheckCircle2 size={34} color={PRIMARY} />
               <Text style={styles.title}>Peminjaman selesai!</Text>
-              <Text style={styles.body}>Pengembalian telah dikonfirmasi oleh pemilik.</Text>
+              <Text style={styles.body}>
+                Pengembalian telah dikonfirmasi oleh pemilik.
+              </Text>
             </View>
           )}
 
-          {busy && (
-            <ActivityIndicator
-              color={PRIMARY}
-            />
-          )}
+          {busy && <ActivityIndicator color={PRIMARY} />}
 
-          <Pressable
-            disabled={busy}
-            onPress={() =>
-              setRetry((n) => n + 1)
-            }
-          >
-            <Text
-              style={[
-                styles.green,
-                { textAlign: "center" },
-              ]}
-            >
+          <Pressable disabled={busy} onPress={() => setRetry((n) => n + 1)}>
+            <Text style={[styles.green, { textAlign: "center" }]}>
               Perbarui status transaksi
             </Text>
           </Pressable>
 
           <Pressable
             disabled={busy}
-            onPress={() =>
-              router.replace("/activity")
-            }
+            onPress={() => router.replace("/activity")}
           >
-            <Text
-              style={[
-                styles.green,
-                { textAlign: "center" },
-              ]}
-            >
+            <Text style={[styles.green, { textAlign: "center" }]}>
               Kembali ke aktivitas
             </Text>
           </Pressable>

@@ -1,0 +1,9 @@
+# PinjamKampus 1.0.0 — Android internal MVP
+
+Overlay only: app.json, six PNG assets, six new migrations and this document. Preserve existing source, dependencies and 19 migrations. iOS icon unchanged; Android branding only. Adaptive background uses solid color. No EAS profile yet.
+
+## Database
+New migrations are for a fresh isolated Supabase environment only. Never apply them to the active demo database or repair its migration history without a separate reconciliation plan. Existing 19 migrations follow these six in timestamp order. Auth/storage schemas and standard Supabase roles must already exist. No data or credentials included. Configure email OTP, SMTP and verification administration separately. The baseline preserves audited table grants (including service_role REFERENCES/TRIGGER/TRUNCATE), policies and constraints; internal trigger function EXECUTE is revoked from PUBLIC/anon/authenticated in new environments. Profile UPDATE policy is retained without UPDATE grant. Platform rls_auto_enable is not copied. No existing-user backfill: intended for fresh projects only. Test all 25 migrations in an isolated local Supabase instance before claiming reproducibility. Do not link local test to hosted demo. No SQL execution performed during package creation.
+
+## Validation
+Run expo install --check, expo-doctor, tsc --noEmit, eslint src, git diff --check, expo config --type public (do not share secrets). Test both accounts and complete borrowing lifecycle. Native launcher and splash require standalone APK testing. Check tracked files for secrets before committing. No npm audit fix --force. Previously reported seven moderate advisories require review. Resend test SMTP limits recipients. No QR handover, condition evidence, push notifications or dedicated admin dashboard. No production readiness claim.

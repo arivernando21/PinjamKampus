@@ -1,9 +1,9 @@
-
 import { StyleSheet, Text, View } from 'react-native';
 import { GraduationCap } from 'lucide-react-native';
 
 import { COLORS } from '../../constants/colors';
-import { FONTS } from '../../constants/typography';
+import { RADIUS, SPACING, SIZES } from '../../constants/spacing';
+import { FONTS, FONT_SIZE } from '../../constants/typography';
 
 type LogoProps = {
   size?: 'small' | 'large';
@@ -20,13 +20,13 @@ export default function Logo({
         style={[
           styles.iconBox,
           {
-            width: large ? 44 : 34,
-            height: large ? 44 : 34,
+            width: large ? SIZES.logoLarge : SIZES.logoSmall,
+            height: large ? SIZES.logoLarge : SIZES.logoSmall,
           },
         ]}
       >
         <GraduationCap
-          size={large ? 28 : 22}
+          size={large ? SIZES.logoIconLarge : SIZES.logoIconSmall}
           color={COLORS.primary}
           strokeWidth={2}
         />
@@ -35,7 +35,7 @@ export default function Logo({
       <Text
         style={[
           styles.brand,
-          { fontSize: large ? 26 : 20 },
+          { fontSize: large ? FONT_SIZE.brand : FONT_SIZE.xl },
         ]}
       >
         pinjamkampus.
@@ -49,12 +49,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: SPACING.sm,
   },
 
   iconBox: {
     backgroundColor: COLORS.secondary,
-    borderRadius: 12,
+    borderRadius: RADIUS.md,
     alignItems: 'center',
     justifyContent: 'center',
   },

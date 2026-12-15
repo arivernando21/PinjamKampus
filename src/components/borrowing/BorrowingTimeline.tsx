@@ -1,3 +1,6 @@
+import { RADIUS } from "../../constants/spacing";
+import { FONTS, FONT_SIZE } from "../../constants/typography";
+import { COLORS } from "../../constants/colors";
 
 import {
   StyleSheet,
@@ -16,10 +19,10 @@ import {
   formatBorrowingTimestamp,
 } from "../../utils/borrowing-date";
 
-const PRIMARY = "#167D57";
-const TEXT = "#192D24";
-const MUTED = "#64748B";
-const BORDER = "#DCE5DC";
+const PRIMARY = COLORS.primary;
+const TEXT = COLORS.textPrimary;
+const MUTED = COLORS.textSecondary;
+const BORDER = COLORS.cardBorder;
 const DANGER = "#B91C1C";
 
 type BorrowingTimelineProps = {
@@ -252,7 +255,7 @@ export default function BorrowingTimeline({
                 style={[
                   styles.eventTitle,
                   isPending && {
-                    color: "#94A3B8",
+                    color: COLORS.textMuted,
                   },
                   isDanger && {
                     color: DANGER,
@@ -291,8 +294,8 @@ export default function BorrowingTimeline({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 18,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.lg,
     borderWidth: 1,
     borderColor: BORDER,
     padding: 16,
@@ -307,8 +310,8 @@ const styles = StyleSheet.create({
   headerIcon: {
     width: 46,
     height: 46,
-    borderRadius: 14,
-    backgroundColor: "#E7F0E5",
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.primarySoft,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -320,14 +323,14 @@ const styles = StyleSheet.create({
 
   heading: {
     fontFamily:
-      "PlusJakartaSans_700Bold",
-    fontSize: 15,
+      FONTS.bold,
+    fontSize: FONT_SIZE.button,
     color: TEXT,
   },
 
   subtitle: {
     fontFamily:
-      "PlusJakartaSans_400Regular",
+      FONTS.regular,
     fontSize: 12,
     color: MUTED,
   },
@@ -376,7 +379,7 @@ const styles = StyleSheet.create({
 
   eventTitle: {
     fontFamily:
-      "PlusJakartaSans_700Bold",
+      FONTS.bold,
     fontSize: 13,
     lineHeight: 19,
     color: TEXT,
@@ -384,7 +387,7 @@ const styles = StyleSheet.create({
 
   timestamp: {
     fontFamily:
-      "PlusJakartaSans_500Medium",
+      FONTS.medium,
     fontSize: 11,
     lineHeight: 17,
     color: MUTED,
@@ -392,7 +395,7 @@ const styles = StyleSheet.create({
 
   eventDescription: {
     fontFamily:
-      "PlusJakartaSans_400Regular",
+      FONTS.regular,
     fontSize: 12,
     lineHeight: 19,
     color: MUTED,

@@ -1,3 +1,6 @@
+import { RADIUS } from "../../constants/spacing";
+import { FONTS, FONT_SIZE } from "../../constants/typography";
+import { COLORS } from "../../constants/colors";
 import {
   useCallback,
   useState,
@@ -46,7 +49,7 @@ type Tab = "borrower" | "owner";
 type Filter = "ongoing" | "history";
 const isHistory = (item: BorrowingWithItem) => ["completed", "rejected", "cancelled"].includes(item.status);
 
-const PRIMARY = "#167D57";
+const PRIMARY = COLORS.primary;
 
 export default function ActivityScreen() {
   const router = useRouter();
@@ -119,6 +122,8 @@ export default function ActivityScreen() {
       return () => {
         cancelled = true;
       };
+    // Keep retry/account changes as intentional reload triggers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [retry, session?.user.id]),
   );
 
@@ -317,26 +322,26 @@ export default function ActivityScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F7F9F3",
+    backgroundColor: COLORS.background,
     paddingHorizontal: 20,
     paddingTop: 20,
   },
   title: {
-    fontFamily: "PlusJakartaSans_800ExtraBold",
-    fontSize: 26,
-    color: "#192D24",
+    fontFamily: FONTS.extraBold,
+    fontSize: FONT_SIZE.heading,
+    color: COLORS.textPrimary,
     marginBottom: 8,
   },
   subtitle: {
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 13,
     lineHeight: 21,
-    color: "#64748B",
+    color: COLORS.textSecondary,
   },
   tabs: {
     flexDirection: "row",
-    backgroundColor: "#E7F0E5",
-    borderRadius: 14,
+    backgroundColor: COLORS.primarySoft,
+    borderRadius: RADIUS.md,
     padding: 4,
     gap: 4,
     marginVertical: 20,
@@ -353,13 +358,13 @@ const styles = StyleSheet.create({
     backgroundColor: PRIMARY,
   },
   tabText: {
-    fontFamily: "PlusJakartaSans_600SemiBold",
+    fontFamily: FONTS.semiBold,
     fontSize: 11,
-    color: "#64748B",
+    color: COLORS.textSecondary,
     textAlign: "center",
   },
   activeText: {
-    color: "#FFFFFF",
+    color: COLORS.surface,
   },
   list: {
     gap: 14,
@@ -373,20 +378,20 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   emptyTitle: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: FONTS.bold,
     fontSize: 18,
-    color: "#192D24",
+    color: COLORS.textPrimary,
     textAlign: "center",
   },
   button: {
     backgroundColor: PRIMARY,
     paddingHorizontal: 24,
     paddingVertical: 15,
-    borderRadius: 14,
+    borderRadius: RADIUS.md,
   },
   buttonText: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: FONTS.bold,
     fontSize: 13,
-    color: "#FFFFFF",
+    color: COLORS.surface,
   },
 });

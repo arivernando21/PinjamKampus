@@ -1,4 +1,3 @@
-
 import { ReactNode, useState } from 'react';
 import {
   StyleSheet,
@@ -9,8 +8,8 @@ import {
 } from 'react-native';
 
 import { COLORS } from '../../constants/colors';
-import { RADIUS, SPACING } from '../../constants/spacing';
-import { FONTS } from '../../constants/typography';
+import { RADIUS, SPACING, SIZES } from '../../constants/spacing';
+import { FONTS, FONT_SIZE } from '../../constants/typography';
 
 type InputProps = TextInputProps & {
   label: string;
@@ -63,7 +62,7 @@ export default function Input({
       </View>
 
       {!!error && (
-        <Text style={styles.errorText}>{error}</Text>
+        <Text accessibilityLiveRegion="polite" style={styles.errorText}>{error}</Text>
       )}
     </View>
   );
@@ -76,12 +75,12 @@ const styles = StyleSheet.create({
 
   label: {
     fontFamily: FONTS.semiBold,
-    fontSize: 14,
+    fontSize: FONT_SIZE.sm,
     color: COLORS.textPrimary,
   },
 
   inputWrapper: {
-    minHeight: 54,
+    minHeight: SIZES.inputHeight,
     backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -94,9 +93,9 @@ const styles = StyleSheet.create({
 
   input: {
     flex: 1,
-    minHeight: 52,
+    minHeight: SIZES.inputHeight - 2,
     fontFamily: FONTS.regular,
-    fontSize: 14,
+    fontSize: FONT_SIZE.sm,
     color: COLORS.textPrimary,
   },
 
@@ -110,7 +109,7 @@ const styles = StyleSheet.create({
 
   errorText: {
     fontFamily: FONTS.medium,
-    fontSize: 12,
+    fontSize: FONT_SIZE.xs,
     color: COLORS.error,
   },
 });

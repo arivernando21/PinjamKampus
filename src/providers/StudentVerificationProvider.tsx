@@ -150,6 +150,8 @@ export function StudentVerificationProvider({
   }, [userId, emailVerified, authLoading]);
 
   useEffect(() => {
+    // Initial synchronization with the authenticated account; keep access fail-closed.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void refreshVerification();
 
     return () => {

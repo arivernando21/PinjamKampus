@@ -1,3 +1,6 @@
+import { Image } from "expo-image";
+import { COLORS } from "../../constants/colors";
+import { FONTS } from "../../constants/typography";
 import {
   useCallback,
   useState,
@@ -6,7 +9,6 @@ import {
 import {
   ActivityIndicator,
   Alert,
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -40,9 +42,9 @@ import type { Item } from "../../types/item";
 
 import { ReputationPanel, useRestriction } from "../../components/trust/TrustPanels";
 
-const PRIMARY = "#167D57";
-const TEXT = "#192D24";
-const MUTED = "#64748B";
+const PRIMARY = COLORS.primary;
+const TEXT = COLORS.textPrimary;
+const MUTED = COLORS.textSecondary;
 
 export default function ItemDetailScreen() {
   const router = useRouter();
@@ -128,6 +130,8 @@ export default function ItemDetailScreen() {
       return () => {
         active = false;
       };
+    // Keep retry/account changes as intentional reload triggers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [id, userId, isVerified, retryCount]),
   );
 
@@ -251,7 +255,9 @@ export default function ItemDetailScreen() {
                 <Image
                   source={{ uri: imageUrl }}
                   style={styles.image}
-                  resizeMode="contain"
+                  contentFit="contain"
+            cachePolicy="memory"
+            recyclingKey={imageUrl}
                   onError={() => setImageUrl(null)}
                 />
               ) : (
@@ -400,7 +406,7 @@ export default function ItemDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F7F9F3",
+    backgroundColor: COLORS.background,
   },
 
   header: {
@@ -414,15 +420,15 @@ const styles = StyleSheet.create({
   backButton: {
     width: 44,
     height: 44,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: COLORS.surface,
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
   },
 
   headerTitle: {
-    fontFamily: "PlusJakartaSans_700Bold",
-    fontSize: 17,
+    fontFamily: FONTS.bold,
+    fontSize: 19,
     color: TEXT,
   },
 
@@ -436,7 +442,7 @@ const styles = StyleSheet.create({
   imageContainer: {
     width: "100%",
     aspectRatio: 1.25,
-    backgroundColor: "#E7F0E5",
+    backgroundColor: COLORS.primarySoft,
     borderRadius: 20,
     overflow: "hidden",
     alignItems: "center",
@@ -455,41 +461,41 @@ const styles = StyleSheet.create({
   },
 
   statusBadge: {
-    backgroundColor: "#E7F0E5",
+    backgroundColor: COLORS.primarySoft,
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 9,
   },
 
   unavailableBadge: {
-    backgroundColor: "#FEE2E2",
+    backgroundColor: COLORS.errorLight,
   },
 
   statusText: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: FONTS.bold,
     fontSize: 11,
     color: PRIMARY,
   },
 
   unavailableText: {
-    color: "#B91C1C",
+    color: COLORS.dangerText,
   },
 
   category: {
-    fontFamily: "PlusJakartaSans_500Medium",
+    fontFamily: FONTS.medium,
     fontSize: 12,
     color: MUTED,
   },
 
   title: {
-    fontFamily: "PlusJakartaSans_800ExtraBold",
+    fontFamily: FONTS.extraBold,
     fontSize: 25,
     lineHeight: 34,
     color: TEXT,
   },
 
   price: {
-    fontFamily: "PlusJakartaSans_800ExtraBold",
+    fontFamily: FONTS.extraBold,
     fontSize: 19,
     color: PRIMARY,
   },
@@ -501,7 +507,7 @@ const styles = StyleSheet.create({
   },
 
   ownerText: {
-    fontFamily: "PlusJakartaSans_600SemiBold",
+    fontFamily: FONTS.semiBold,
     fontSize: 12,
     color: "#315B83",
   },
@@ -510,9 +516,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: "#DCE5DC",
+    borderColor: COLORS.cardBorder,
     borderRadius: 16,
     padding: 16,
   },
@@ -523,13 +529,13 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 12,
     color: MUTED,
   },
 
   infoValue: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: FONTS.bold,
     fontSize: 14,
     color: TEXT,
   },
@@ -539,14 +545,14 @@ const styles = StyleSheet.create({
   },
 
   sectionTitle: {
-    fontFamily: "PlusJakartaSans_700Bold",
-    fontSize: 17,
+    fontFamily: FONTS.bold,
+    fontSize: 19,
     color: TEXT,
   },
 
   bodyText: {
-    fontFamily: "PlusJakartaSans_400Regular",
-    fontSize: 13,
+    fontFamily: FONTS.regular,
+    fontSize: 14,
     lineHeight: 23,
     color: MUTED,
   },
@@ -556,13 +562,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     padding: 16,
-    backgroundColor: "#E7F0E5",
+    backgroundColor: COLORS.primarySoft,
     borderRadius: 14,
   },
 
   securityText: {
     flex: 1,
-    fontFamily: "PlusJakartaSans_500Medium",
+    fontFamily: FONTS.medium,
     fontSize: 12,
     lineHeight: 20,
     color: PRIMARY,
@@ -573,14 +579,14 @@ const styles = StyleSheet.create({
     paddingTop: 14,
     paddingBottom: 12,
     borderTopWidth: 1,
-    borderColor: "#DCE5DC",
-    backgroundColor: "#FFFFFF",
+    borderColor: COLORS.cardBorder,
+    backgroundColor: COLORS.surface,
     gap: 8,
   },
 
   borrowButton: {
     backgroundColor: PRIMARY,
-    minHeight: 54,
+    minHeight: 56,
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
@@ -591,13 +597,13 @@ const styles = StyleSheet.create({
   },
 
   buttonText: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: FONTS.bold,
     fontSize: 14,
-    color: "#FFFFFF",
+    color: COLORS.surface,
   },
 
   footerNote: {
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 11,
     color: MUTED,
     textAlign: "center",
@@ -612,7 +618,7 @@ const styles = StyleSheet.create({
   },
 
   errorText: {
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 13,
     lineHeight: 21,
     color: MUTED,

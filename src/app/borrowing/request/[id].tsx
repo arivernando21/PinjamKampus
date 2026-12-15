@@ -1,3 +1,6 @@
+import { RADIUS } from "../../../constants/spacing";
+import { FONTS } from "../../../constants/typography";
+import { COLORS } from "../../../constants/colors";
 import {
   useEffect,
   useRef,
@@ -8,6 +11,7 @@ import {
   ActivityIndicator,
   Alert,
   Platform,
+  KeyboardAvoidingView,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -69,7 +73,7 @@ import {
 
 import { RestrictionPanel, useRestriction } from "../../../components/trust/TrustPanels";
 
-const PRIMARY = "#167D57";
+const PRIMARY = COLORS.primary;
 
 export default function BorrowingRequestScreen() {
   const router = useRouter();
@@ -295,6 +299,7 @@ export default function BorrowingRequestScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <View style={styles.header}>
         <Pressable
           onPress={handleBack}
@@ -674,6 +679,7 @@ export default function BorrowingRequestScreen() {
           )}
         </ScrollView>
       )}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -681,7 +687,7 @@ export default function BorrowingRequestScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F7F9F3",
+    backgroundColor: COLORS.background,
   },
   header: {
     flexDirection: "row",
@@ -691,13 +697,13 @@ const styles = StyleSheet.create({
   },
   backButton: {
     padding: 8,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: COLORS.surface,
     borderRadius: 12,
   },
   headerTitle: {
-    fontFamily: "PlusJakartaSans_800ExtraBold",
+    fontFamily: FONTS.extraBold,
     fontSize: 20,
-    color: "#192D24",
+    color: COLORS.textPrimary,
   },
   content: {
     padding: 20,
@@ -713,16 +719,16 @@ const styles = StyleSheet.create({
     gap: 18,
   },
   step: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: FONTS.bold,
     fontSize: 11,
     color: PRIMARY,
     letterSpacing: 1.2,
   },
   card: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: "#DCE5DC",
-    borderRadius: 18,
+    borderColor: COLORS.cardBorder,
+    borderRadius: RADIUS.lg,
     padding: 16,
     gap: 10,
   },
@@ -732,87 +738,87 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   title: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: FONTS.bold,
     fontSize: 17,
-    color: "#192D24",
+    color: COLORS.textPrimary,
   },
   label: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: FONTS.bold,
     fontSize: 14,
-    color: "#192D24",
+    color: COLORS.textPrimary,
   },
   body: {
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 13,
     lineHeight: 22,
-    color: "#64748B",
+    color: COLORS.textSecondary,
   },
   green: {
-    fontFamily: "PlusJakartaSans_600SemiBold",
+    fontFamily: FONTS.semiBold,
     fontSize: 13,
     color: PRIMARY,
   },
   dateField: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: "#DCE5DC",
-    borderRadius: 14,
+    borderColor: COLORS.cardBorder,
+    borderRadius: RADIUS.md,
     padding: 16,
     gap: 12,
   },
   info: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#E7F0E5",
+    backgroundColor: COLORS.primarySoft,
     borderRadius: 12,
     padding: 14,
     gap: 10,
   },
   input: {
     minHeight: 130,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: "#DCE5DC",
-    borderRadius: 14,
+    borderColor: COLORS.cardBorder,
+    borderRadius: RADIUS.md,
     padding: 16,
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 14,
-    color: "#192D24",
+    color: COLORS.textPrimary,
   },
   counter: {
     textAlign: "right",
     fontSize: 12,
-    color: "#64748B",
+    color: COLORS.textSecondary,
   },
   button: {
     backgroundColor: PRIMARY,
     minHeight: 54,
-    borderRadius: 14,
+    borderRadius: RADIUS.md,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 16,
   },
   buttonText: {
-    color: "#FFFFFF",
-    fontFamily: "PlusJakartaSans_700Bold",
+    color: COLORS.surface,
+    fontFamily: FONTS.bold,
     fontSize: 14,
   },
   disabled: {
     opacity: 0.45,
   },
   agreementHero: {
-    backgroundColor: "#E7F0E5",
+    backgroundColor: COLORS.primarySoft,
     borderRadius: 20,
     padding: 24,
     alignItems: "center",
     gap: 12,
   },
   terms: {
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 13,
-    color: "#192D24",
+    color: COLORS.textPrimary,
     lineHeight: 23,
   },
   checkboxRow: {

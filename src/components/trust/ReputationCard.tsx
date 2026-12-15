@@ -1,3 +1,6 @@
+import { RADIUS } from "../../constants/spacing";
+import { FONTS, FONT_SIZE } from "../../constants/typography";
+import { COLORS } from "../../constants/colors";
 
 import { useCallback, useState } from "react";
 
@@ -27,9 +30,9 @@ type ReputationCardProps = {
   userId: string;
 };
 
-const PRIMARY = "#167D57";
-const TEXT = "#192D24";
-const MUTED = "#64748B";
+const PRIMARY = COLORS.primary;
+const TEXT = COLORS.textPrimary;
+const MUTED = COLORS.textSecondary;
 
 export default function ReputationCard({
   userId,
@@ -82,6 +85,8 @@ export default function ReputationCard({
       return () => {
         active = false;
       };
+    // Keep retry/account changes as intentional reload triggers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [userId, retry]),
   );
 
@@ -207,10 +212,10 @@ export default function ReputationCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 18,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.lg,
     borderWidth: 1,
-    borderColor: "#DCE5DC",
+    borderColor: COLORS.cardBorder,
     padding: 16,
     gap: 16,
   },
@@ -224,8 +229,8 @@ const styles = StyleSheet.create({
   iconContainer: {
     width: 46,
     height: 46,
-    borderRadius: 14,
-    backgroundColor: "#E7F0E5",
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.primarySoft,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -236,13 +241,13 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    fontFamily: "PlusJakartaSans_700Bold",
-    fontSize: 15,
+    fontFamily: FONTS.bold,
+    fontSize: FONT_SIZE.button,
     color: TEXT,
   },
 
   subtitle: {
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 12,
     color: MUTED,
     lineHeight: 19,
@@ -257,7 +262,7 @@ const styles = StyleSheet.create({
   },
 
   retry: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: FONTS.bold,
     fontSize: 13,
     color: PRIMARY,
   },
@@ -268,11 +273,11 @@ const styles = StyleSheet.create({
     gap: 14,
     padding: 16,
     backgroundColor: "#FFFBEB",
-    borderRadius: 14,
+    borderRadius: RADIUS.md,
   },
 
   rating: {
-    fontFamily: "PlusJakartaSans_800ExtraBold",
+    fontFamily: FONTS.extraBold,
     fontSize: 22,
     color: TEXT,
   },
@@ -294,14 +299,14 @@ const styles = StyleSheet.create({
   },
 
   statValue: {
-    fontFamily: "PlusJakartaSans_800ExtraBold",
+    fontFamily: FONTS.extraBold,
     fontSize: 24,
     color: PRIMARY,
   },
 
   statLabel: {
-    fontFamily: "PlusJakartaSans_500Medium",
-    fontSize: 10,
+    fontFamily: FONTS.medium,
+    fontSize: FONT_SIZE.xs,
     lineHeight: 16,
     color: MUTED,
     textAlign: "center",
@@ -318,7 +323,7 @@ const styles = StyleSheet.create({
 
   infoText: {
     flex: 1,
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 11,
     lineHeight: 17,
     color: PRIMARY,

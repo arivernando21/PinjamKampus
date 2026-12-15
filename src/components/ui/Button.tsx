@@ -1,4 +1,3 @@
-
 import { ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -8,8 +7,8 @@ import {
 } from 'react-native';
 
 import { COLORS } from '../../constants/colors';
-import { RADIUS, SPACING } from '../../constants/spacing';
-import { FONTS } from '../../constants/typography';
+import { RADIUS, SPACING, SIZES } from '../../constants/spacing';
+import { FONTS, FONT_SIZE } from '../../constants/typography';
 
 type ButtonProps = {
   title: string;
@@ -38,6 +37,7 @@ export default function Button({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={title}
       accessibilityState={{
         disabled: disabled || loading,
         busy: loading,
@@ -68,7 +68,7 @@ export default function Button({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 52,
+    minHeight: SIZES.buttonHeight,
     borderRadius: RADIUS.md,
     paddingHorizontal: SPACING.xl,
     paddingVertical: SPACING.md,
@@ -101,8 +101,9 @@ const styles = StyleSheet.create({
 
   label: {
     fontFamily: FONTS.bold,
-    fontSize: 15,
+    fontSize: FONT_SIZE.button,
     textAlign: 'center',
+    flexShrink: 1,
   },
 
   pressed: {

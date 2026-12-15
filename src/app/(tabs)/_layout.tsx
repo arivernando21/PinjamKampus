@@ -1,4 +1,3 @@
-
 import { Tabs } from "expo-router";
 
 import {
@@ -12,7 +11,8 @@ import {
 import { StyleSheet, View } from "react-native";
 
 import { COLORS } from "../../constants/colors";
-import { FONTS } from "../../constants/typography";
+import { RADIUS, SPACING, SIZES } from "../../constants/spacing";
+import { FONTS, FONT_SIZE } from "../../constants/typography";
 
 export default function TabsLayout() {
   return (
@@ -20,20 +20,20 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: COLORS.primary,
-        tabBarInactiveTintColor: "#64748B",
+        tabBarInactiveTintColor: COLORS.textSecondary,
         tabBarHideOnKeyboard: true,
 
         tabBarStyle: {
-          backgroundColor: "#FFFFFF",
-          borderTopColor: "#E2E8E2",
+          backgroundColor: COLORS.white,
+          borderTopColor: COLORS.navigationBorder,
           borderTopWidth: 1,
-          paddingTop: 8,
+          paddingTop: SPACING.sm,
         },
 
         tabBarLabelStyle: {
           fontFamily: FONTS.semiBold,
-          fontSize: 10,
-          marginTop: 3,
+          fontSize: FONT_SIZE.caption,
+          marginTop: SPACING.micro,
         },
       }}
     >
@@ -42,7 +42,7 @@ export default function TabsLayout() {
         options={{
           title: "Beranda",
           tabBarIcon: ({ color }) => (
-            <House size={23} color={color} />
+            <House size={SIZES.tabIcon} color={color} />
           ),
         }}
       />
@@ -52,7 +52,7 @@ export default function TabsLayout() {
         options={{
           title: "Jelajahi",
           tabBarIcon: ({ color }) => (
-            <Search size={23} color={color} />
+            <Search size={SIZES.tabIcon} color={color} />
           ),
         }}
       />
@@ -64,8 +64,8 @@ export default function TabsLayout() {
           tabBarIcon: () => (
             <View style={styles.addButton}>
               <Plus
-                size={25}
-                color="#FFFFFF"
+                size={SIZES.tabAddIcon}
+                color={COLORS.white}
                 strokeWidth={2.5}
               />
             </View>
@@ -78,7 +78,7 @@ export default function TabsLayout() {
         options={{
           title: "Aktivitas",
           tabBarIcon: ({ color }) => (
-            <ClipboardList size={23} color={color} />
+            <ClipboardList size={SIZES.tabIcon} color={color} />
           ),
         }}
       />
@@ -88,7 +88,7 @@ export default function TabsLayout() {
         options={{
           title: "Profil",
           tabBarIcon: ({ color }) => (
-            <UserRound size={23} color={color} />
+            <UserRound size={SIZES.tabIcon} color={color} />
           ),
         }}
       />
@@ -98,9 +98,9 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   addButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
+    width: SIZES.tabAddButton,
+    height: SIZES.tabAddButton,
+    borderRadius: RADIUS.md,
     backgroundColor: COLORS.primary,
     alignItems: "center",
     justifyContent: "center",

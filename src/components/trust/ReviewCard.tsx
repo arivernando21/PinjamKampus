@@ -1,3 +1,6 @@
+import { RADIUS } from "../../constants/spacing";
+import { FONTS } from "../../constants/typography";
+import { COLORS } from "../../constants/colors";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -16,6 +19,8 @@ export default function ReviewCard({ borrowingId, isOwner }: { borrowingId: stri
     setLoading(true); setError(""); setReview(null);
     reviewService.getMyReview(borrowingId).then(r => { if(active) setReview(r); }).catch(e => { if(active) setError(e instanceof Error ? e.message : "Gagal memuat ulasan."); }).finally(() => { if(active) setLoading(false); });
     return () => { active = false; };
+    // Keep retry/account changes as intentional reload triggers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [borrowingId, retry]));
   return <View style={s.card}>
     <Text style={s.title}>Rating & ulasan</Text>
@@ -25,4 +30,4 @@ export default function ReviewCard({ borrowingId, isOwner }: { borrowingId: stri
     </> : <><Text style={s.body}>Berikan penilaian kepada {isOwner ? "peminjam" : "pemilik barang"}.</Text><Pressable style={s.button} onPress={() => router.push({pathname:"/review/[id]", params:{id:borrowingId}})}><Text style={s.white}>Berikan ulasan</Text></Pressable></>}
   </View>;
 }
-const s=StyleSheet.create({card:{backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#DCE5DC",borderRadius:18,padding:18,gap:12},title:{fontFamily:"PlusJakartaSans_700Bold",fontSize:16,color:"#192D24"},body:{fontFamily:"PlusJakartaSans_400Regular",color:"#64748B",lineHeight:22},green:{fontFamily:"PlusJakartaSans_600SemiBold",color:"#167D57"},button:{backgroundColor:"#167D57",borderRadius:14,padding:16,alignItems:"center"},white:{fontFamily:"PlusJakartaSans_700Bold",color:"#FFFFFF"}});
+const s=StyleSheet.create({card:{backgroundColor:COLORS.surface,borderWidth:1,borderColor:COLORS.cardBorder,borderRadius: RADIUS.lg,padding:18,gap:12},title:{fontFamily:FONTS.bold,fontSize:16,color:COLORS.textPrimary},body:{fontFamily:FONTS.regular,color:COLORS.textSecondary,lineHeight:22},green:{fontFamily:FONTS.semiBold,color:COLORS.primary},button:{backgroundColor:COLORS.primary,borderRadius: RADIUS.md,padding:16,alignItems:"center"},white:{fontFamily:FONTS.bold,color:COLORS.surface}});

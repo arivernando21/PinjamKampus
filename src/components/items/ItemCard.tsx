@@ -1,8 +1,7 @@
-
+import { Image } from "expo-image";
 import { useState } from "react";
 
 import {
-  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -14,9 +13,9 @@ import {
   Package,
 } from "lucide-react-native";
 
-const PRIMARY = "#167D57";
-const TEXT = "#192D24";
-const MUTED = "#64748B";
+import { COLORS } from "../../constants/colors";
+import { RADIUS, SPACING, SIZES } from "../../constants/spacing";
+import { FONTS, FONT_SIZE, LINE_HEIGHT } from "../../constants/typography";
 
 type ItemCardProps = {
   item: {
@@ -46,6 +45,8 @@ export default function ItemCard({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={`${item.name}, ${available ? "tersedia" : "tidak tersedia"}, ${item.condition}, ${item.pickup_location}${distanceLabel ? `, ${distanceLabel}` : ""}`}
+      accessibilityHint="Buka detail barang"
       onPress={onPress}
       style={styles.card}
     >
@@ -54,11 +55,13 @@ export default function ItemCard({
           <Image
             source={{ uri: imageUrl }}
             style={styles.image}
-            resizeMode="cover"
+            contentFit="cover"
+            cachePolicy="memory"
+            recyclingKey={imageUrl}
             onError={() => setFailedUrl(imageUrl)}
           />
         ) : (
-          <Package size={42} color={PRIMARY} />
+          <Package size={SIZES.cardPlaceholderIcon} color={COLORS.primary} />
         )}
 
         <View
@@ -99,7 +102,7 @@ export default function ItemCard({
         </Text>
 
         <View style={styles.locationRow}>
-          <MapPin size={13} color={MUTED} />
+          <MapPin size={SIZES.cardLocationIcon} color={COLORS.textSecondary} />
 
           <Text
             style={styles.location}
@@ -110,9 +113,10 @@ export default function ItemCard({
         </View>
 
         {distanceLabel && (
-          <Text style={styles.distance}>
-            {distanceLabel}
-          </Text>
+          <View style={styles.distanceBadge}>
+            <MapPin size={SIZES.cardLocationIcon} color={COLORS.primaryDark} />
+            <Text style={styles.distance}>{distanceLabel}</Text>
+          </View>
         )}
       </View>
     </Pressable>
@@ -122,16 +126,16 @@ export default function ItemCard({
 const styles = StyleSheet.create({
   card: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: "#DCE5DC",
-    borderRadius: 16,
+    borderColor: COLORS.cardBorder,
+    borderRadius: RADIUS.lg,
     overflow: "hidden",
   },
 
   imageContainer: {
-    aspectRatio: 1.2,
-    backgroundColor: "#E7F0E5",
+    aspectRatio: 1.35,
+    backgroundColor: COLORS.primarySoft,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -143,76 +147,87 @@ const styles = StyleSheet.create({
 
   statusBadge: {
     position: "absolute",
-    top: 9,
-    left: 9,
-    backgroundColor: "#E7F0E5",
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    borderRadius: 8,
+    top: SPACING.badgeInset,
+    left: SPACING.badgeInset,
+    backgroundColor: COLORS.primarySoft,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.badgeVertical,
+    borderRadius: RADIUS.sm,
   },
 
   unavailableBadge: {
-    backgroundColor: "#FEE2E2",
+    backgroundColor: COLORS.errorLight,
   },
 
   statusText: {
-    fontFamily: "PlusJakartaSans_700Bold",
-    fontSize: 9,
-    color: PRIMARY,
+    fontFamily: FONTS.bold,
+    fontSize: FONT_SIZE.micro,
+    color: COLORS.primary,
   },
 
   unavailableText: {
-    color: "#B91C1C",
+    color: COLORS.dangerText,
   },
 
   content: {
-    padding: 12,
-    gap: 6,
+    padding: SPACING.md,
+    gap: SPACING.compact,
   },
 
   category: {
-    fontFamily: "PlusJakartaSans_500Medium",
-    fontSize: 10,
-    color: MUTED,
+    fontFamily: FONTS.medium,
+    fontSize: FONT_SIZE.caption,
+    color: COLORS.textSecondary,
   },
 
   name: {
-    fontFamily: "PlusJakartaSans_700Bold",
-    fontSize: 13,
-    lineHeight: 19,
-    color: TEXT,
-    minHeight: 38,
+    fontFamily: FONTS.bold,
+    fontSize: FONT_SIZE.cardTitle,
+    lineHeight: LINE_HEIGHT.cardTitle,
+    color: COLORS.textPrimary,
+    minHeight: LINE_HEIGHT.cardTitle * 2,
   },
 
   price: {
-    fontFamily: "PlusJakartaSans_700Bold",
-    fontSize: 12,
-    color: PRIMARY,
+    fontFamily: FONTS.bold,
+    fontSize: FONT_SIZE.xs,
+    color: COLORS.primary,
   },
 
   condition: {
-    fontFamily: "PlusJakartaSans_400Regular",
-    fontSize: 10,
-    color: MUTED,
+    fontFamily: FONTS.regular,
+    fontSize: FONT_SIZE.caption,
+    color: COLORS.textSecondary,
   },
 
   locationRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    marginTop: 3,
+    gap: SPACING.xs,
+    marginTop: SPACING.micro,
   },
 
   location: {
     flex: 1,
-    fontFamily: "PlusJakartaSans_400Regular",
-    fontSize: 10,
-    color: MUTED,
+    fontFamily: FONTS.regular,
+    fontSize: FONT_SIZE.caption,
+    color: COLORS.textSecondary,
+  },
+
+  distanceBadge: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACING.xs,
+    backgroundColor: COLORS.primarySoft,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.badgeVertical,
   },
 
   distance: {
-    fontFamily: "PlusJakartaSans_600SemiBold",
-    fontSize: 11,
-    color: PRIMARY,
+    fontFamily: FONTS.semiBold,
+    fontSize: FONT_SIZE.xs,
+    color: COLORS.primaryDark,
   },
 });

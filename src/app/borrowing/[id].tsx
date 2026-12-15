@@ -1,3 +1,6 @@
+import { RADIUS } from "../../constants/spacing";
+import { FONTS } from "../../constants/typography";
+import { COLORS } from "../../constants/colors";
 import { useCallback, useRef, useState } from "react";
 
 import {
@@ -41,7 +44,7 @@ import ReviewCard from "../../components/trust/ReviewCard";
 
 import ReportPanel from "../../components/trust/ReportPanel";
 
-const PRIMARY = "#167D57";
+const PRIMARY = COLORS.primary;
 
 export default function BorrowingDetailScreen() {
   const router = useRouter();
@@ -106,6 +109,8 @@ export default function BorrowingDetailScreen() {
       return () => {
         cancelled = true;
       };
+    // Keep retry/account changes as intentional reload triggers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [id, retry, session?.user.id]),
   );
 
@@ -589,7 +594,7 @@ export default function BorrowingDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F7F9F3",
+    backgroundColor: COLORS.background,
   },
   header: {
     flexDirection: "row",
@@ -598,14 +603,14 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   backButton: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: COLORS.surface,
     borderRadius: 12,
     padding: 8,
   },
   headerTitle: {
-    fontFamily: "PlusJakartaSans_800ExtraBold",
+    fontFamily: FONTS.extraBold,
     fontSize: 20,
-    color: "#192D24",
+    color: COLORS.textPrimary,
   },
   content: {
     padding: 20,
@@ -621,16 +626,16 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   card: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: "#DCE5DC",
-    borderRadius: 18,
+    borderColor: COLORS.cardBorder,
+    borderRadius: RADIUS.lg,
     padding: 18,
     gap: 12,
   },
   activeCard: {
-    backgroundColor: "#E7F0E5",
-    borderRadius: 18,
+    backgroundColor: COLORS.primarySoft,
+    borderRadius: RADIUS.lg,
     padding: 20,
     gap: 12,
   },
@@ -640,28 +645,28 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   title: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: FONTS.bold,
     fontSize: 16,
-    color: "#192D24",
+    color: COLORS.textPrimary,
   },
   label: {
-    fontFamily: "PlusJakartaSans_600SemiBold",
+    fontFamily: FONTS.semiBold,
     fontSize: 13,
-    color: "#192D24",
+    color: COLORS.textPrimary,
   },
   body: {
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 13,
     lineHeight: 22,
-    color: "#64748B",
+    color: COLORS.textSecondary,
   },
   caption: {
     fontSize: 11,
     lineHeight: 18,
-    color: "#64748B",
+    color: COLORS.textSecondary,
   },
   green: {
-    fontFamily: "PlusJakartaSans_600SemiBold",
+    fontFamily: FONTS.semiBold,
     fontSize: 13,
     color: PRIMARY,
   },
@@ -672,38 +677,38 @@ const styles = StyleSheet.create({
   button: {
     minHeight: 52,
     backgroundColor: PRIMARY,
-    borderRadius: 14,
+    borderRadius: RADIUS.md,
     alignItems: "center",
     justifyContent: "center",
     padding: 12,
   },
   buttonText: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: FONTS.bold,
     fontSize: 13,
-    color: "#FFFFFF",
+    color: COLORS.surface,
   },
   dangerButton: {
     minHeight: 52,
     borderWidth: 1,
-    borderColor: "#DC2626",
-    borderRadius: 14,
+    borderColor: COLORS.error,
+    borderRadius: RADIUS.md,
     alignItems: "center",
     justifyContent: "center",
     padding: 12,
   },
   dangerText: {
-    fontFamily: "PlusJakartaSans_600SemiBold",
+    fontFamily: FONTS.semiBold,
     fontSize: 13,
-    color: "#DC2626",
+    color: COLORS.error,
   },
   input: {
     borderWidth: 1,
-    borderColor: "#DCE5DC",
+    borderColor: COLORS.cardBorder,
     borderRadius: 12,
     minHeight: 100,
     padding: 14,
     textAlignVertical: "top",
-    fontFamily: "PlusJakartaSans_400Regular",
-    color: "#192D24",
+    fontFamily: FONTS.regular,
+    color: COLORS.textPrimary,
   },
 });

@@ -1,3 +1,6 @@
+import { RADIUS } from "../../constants/spacing";
+import { FONTS, FONT_SIZE } from "../../constants/typography";
+import { COLORS } from "../../constants/colors";
 import { useState } from "react";
 
 import {
@@ -25,7 +28,7 @@ import { useStudentVerification } from "../../providers/StudentVerificationProvi
 
 import { ReputationPanel, RestrictionPanel, useRestriction } from "../../components/trust/TrustPanels";
 
-const PRIMARY = "#167D57";
+const PRIMARY = COLORS.primary;
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -215,7 +218,7 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F7F9F3",
+    backgroundColor: COLORS.background,
   },
 
   content: {
@@ -225,9 +228,9 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    fontFamily: "PlusJakartaSans_800ExtraBold",
-    fontSize: 26,
-    color: "#192D24",
+    fontFamily: FONTS.extraBold,
+    fontSize: FONT_SIZE.heading,
+    color: COLORS.textPrimary,
   },
 
   profileHeader: {
@@ -240,45 +243,45 @@ const styles = StyleSheet.create({
     width: 96,
     height: 96,
     borderRadius: 48,
-    backgroundColor: "#DDF4A5",
+    backgroundColor: COLORS.secondary,
     alignItems: "center",
     justifyContent: "center",
   },
 
   name: {
-    fontFamily: "PlusJakartaSans_800ExtraBold",
+    fontFamily: FONTS.extraBold,
     fontSize: 22,
-    color: "#192D24",
+    color: COLORS.textPrimary,
     textAlign: "center",
   },
 
   email: {
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 13,
-    color: "#64748B",
+    color: COLORS.textSecondary,
   },
 
   badge: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "#E7F0E5",
+    backgroundColor: COLORS.primarySoft,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 20,
   },
 
   badgeText: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: FONTS.bold,
     fontSize: 11,
     color: PRIMARY,
   },
 
   card: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: "#DCE5DC",
-    borderRadius: 18,
+    borderColor: COLORS.cardBorder,
+    borderRadius: RADIUS.lg,
     padding: 18,
   },
 
@@ -290,22 +293,22 @@ const styles = StyleSheet.create({
   },
 
   cardTitle: {
-    fontFamily: "PlusJakartaSans_700Bold",
-    fontSize: 15,
-    color: "#192D24",
+    fontFamily: FONTS.bold,
+    fontSize: FONT_SIZE.button,
+    color: COLORS.textPrimary,
   },
 
   label: {
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 12,
-    color: "#64748B",
+    color: COLORS.textSecondary,
     marginBottom: 5,
   },
 
   value: {
-    fontFamily: "PlusJakartaSans_600SemiBold",
+    fontFamily: FONTS.semiBold,
     fontSize: 14,
-    color: "#192D24",
+    color: COLORS.textPrimary,
   },
 
   divider: {
@@ -316,8 +319,8 @@ const styles = StyleSheet.create({
 
   logoutButton: {
     minHeight: 54,
-    borderRadius: 14,
-    backgroundColor: "#FEE2E2",
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.errorLight,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -325,15 +328,15 @@ const styles = StyleSheet.create({
   },
 
   logoutText: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: FONTS.bold,
     fontSize: 14,
-    color: "#B91C1C",
+    color: COLORS.dangerText,
   },
 
   footer: {
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 11,
-    color: "#64748B",
+    color: COLORS.textSecondary,
     textAlign: "center",
   },
 });

@@ -1,10 +1,13 @@
+import { Image } from "expo-image";
+import { RADIUS } from "../../constants/spacing";
+import { FONTS, FONT_SIZE } from "../../constants/typography";
+import { COLORS } from "../../constants/colors";
 import {
   useEffect,
   useState,
 } from "react";
 
 import {
-  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -38,20 +41,12 @@ type Props = {
   onPress: () => void;
 };
 
-export default function BorrowingCard({
-  borrowing,
-  onPress,
-}: Props) {
+function BorrowingImage({ imagePath }: { imagePath?: string }) {
   const [imageUrl, setImageUrl] =
     useState<string | null>(null);
 
-  const imagePath =
-    borrowing.item?.image_path;
-
   useEffect(() => {
     let cancelled = false;
-
-    setImageUrl(null);
 
     if (imagePath) {
       itemService
@@ -74,15 +69,13 @@ export default function BorrowingCard({
   }, [imagePath]);
 
   return (
-    <Pressable
-      style={styles.card}
-      onPress={onPress}
-    >
-      <View style={styles.topRow}>
-        <View style={styles.imageBox}>
+    <>
           {imageUrl ? (
             <Image
               source={{ uri: imageUrl }}
+              contentFit="cover"
+              cachePolicy="memory"
+              recyclingKey={imageUrl}
               style={styles.image}
               onError={() =>
                 setImageUrl(null)
@@ -94,6 +87,22 @@ export default function BorrowingCard({
               color="#167D57"
             />
           )}
+    </>
+  );
+}
+
+export default function BorrowingCard({
+  borrowing,
+  onPress,
+}: Props) {
+  return (
+    <Pressable
+      style={styles.card}
+      onPress={onPress}
+    >
+      <View style={styles.topRow}>
+        <View style={styles.imageBox}>
+          <BorrowingImage key={borrowing.item?.image_path ?? "none"} imagePath={borrowing.item?.image_path} />
         </View>
 
         <View style={styles.info}>
@@ -148,10 +157,10 @@ export default function BorrowingCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: "#DCE5DC",
-    borderRadius: 18,
+    borderColor: COLORS.cardBorder,
+    borderRadius: RADIUS.lg,
     padding: 16,
     gap: 14,
   },
@@ -163,8 +172,8 @@ const styles = StyleSheet.create({
   imageBox: {
     width: 72,
     height: 72,
-    borderRadius: 14,
-    backgroundColor: "#E7F0E5",
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.primarySoft,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
@@ -178,9 +187,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   name: {
-    fontFamily: "PlusJakartaSans_700Bold",
-    fontSize: 15,
-    color: "#192D24",
+    fontFamily: FONTS.bold,
+    fontSize: FONT_SIZE.button,
+    color: COLORS.textPrimary,
   },
   dateRow: {
     flexDirection: "row",
@@ -189,9 +198,9 @@ const styles = StyleSheet.create({
   },
   date: {
     flex: 1,
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 12,
-    color: "#64748B",
+    color: COLORS.textSecondary,
   },
   divider: {
     height: 1,
@@ -203,8 +212,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   link: {
-    fontFamily: "PlusJakartaSans_600SemiBold",
+    fontFamily: FONTS.semiBold,
     fontSize: 13,
-    color: "#167D57",
+    color: COLORS.primary,
   },
 });

@@ -1,4 +1,3 @@
-
 import {
   StyleSheet,
   Text,
@@ -10,37 +9,41 @@ import {
   type BorrowingStatus,
 } from "../../types/borrowing";
 
+import { COLORS } from "../../constants/colors";
+import { RADIUS, SPACING } from "../../constants/spacing";
+import { FONTS, FONT_SIZE } from "../../constants/typography";
+
 const STATUS_COLORS: Record<
   BorrowingStatus,
   { background: string; text: string }
 > = {
   pending: {
-    background: "#FFF4D9",
-    text: "#A66D13",
+    background: COLORS.warningLight,
+    text: COLORS.warningText,
   },
   approved: {
-    background: "#E0F2FE",
-    text: "#0369A1",
+    background: COLORS.infoLight,
+    text: COLORS.infoText,
   },
   active: {
-    background: "#DCFCE7",
-    text: "#167D57",
+    background: COLORS.primarySoft,
+    text: COLORS.primary,
   },
   rejected: {
-    background: "#FEE2E2",
-    text: "#B91C1C",
+    background: COLORS.errorLight,
+    text: COLORS.dangerText,
   },
   cancelled: {
-    background: "#E2E8F0",
-    text: "#475569",
+    background: COLORS.neutralLight,
+    text: COLORS.neutralText,
   },
   return_requested: {
-    background: "#EDE9FE",
-    text: "#6D28D9",
+    background: COLORS.processingLight,
+    text: COLORS.processingText,
   },
   completed: {
-    background: "#E7F0E5",
-    text: "#167D57",
+    background: COLORS.successLight,
+    text: COLORS.successText,
   },
 };
 
@@ -76,12 +79,12 @@ export default function BorrowingStatusBadge({
 const styles = StyleSheet.create({
   badge: {
     alignSelf: "flex-start",
-    borderRadius: 20,
-    paddingHorizontal: 12,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 7,
   },
   text: {
-    fontFamily: "PlusJakartaSans_600SemiBold",
-    fontSize: 11,
+    fontFamily: FONTS.semiBold,
+    fontSize: FONT_SIZE.badge,
   },
 });

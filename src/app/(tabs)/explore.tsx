@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { COLORS } from "../../constants/colors";
+import { FONTS } from "../../constants/typography";
+import { useMemo, useState } from "react";
 
 import {
   ActivityIndicator,
@@ -29,7 +31,7 @@ import { getNearbyItems } from "../../utils/item-recommendation";
 
 import { ITEM_CATEGORIES } from "../../types/item";
 
-const PRIMARY = "#167D57";
+const PRIMARY = COLORS.primary;
 
 const CATEGORIES = ["Semua", ...ITEM_CATEGORIES];
 
@@ -45,9 +47,12 @@ export default function ExploreScreen() {
 
   const [search, setSearch] = useState("");
 
-  const [category, setCategory] = useState("Semua");
+  const category =
+    typeof params.category === "string" && CATEGORIES.includes(params.category)
+      ? params.category
+      : "Semua";
 
-  const [sortMode, setSortMode] = useState<SortMode>("latest");
+  const sortMode: SortMode = params.sort === "nearest" ? "nearest" : "latest";
 
   const { items, loading, refreshing, error, refresh } = useItemCatalog();
 
@@ -59,20 +64,6 @@ export default function ExploreScreen() {
     requestLocation,
     clearLocation,
   } = useUserLocation();
-
-  useEffect(() => {
-    if (params.category && CATEGORIES.includes(params.category)) {
-      setCategory(params.category);
-    } else {
-      setCategory("Semua");
-    }
-  }, [params.category]);
-
-  useEffect(() => {
-    if (params.sort === "nearest" || params.sort === "latest") {
-      setSortMode(params.sort);
-    }
-  }, [params.sort]);
 
   const nearbyItems = useMemo(() => {
     if (!coordinates) {
@@ -107,7 +98,6 @@ export default function ExploreScreen() {
 
   function clearFilters() {
     setSearch("");
-    setCategory("Semua");
 
     router.setParams({
       category: "Semua",
@@ -115,8 +105,6 @@ export default function ExploreScreen() {
   }
 
   function handleSort(mode: SortMode) {
-    setSortMode(mode);
-
     router.setParams({
       sort: mode,
     });
@@ -136,13 +124,14 @@ export default function ExploreScreen() {
       </Text>
 
       <View style={styles.searchBox}>
-        <Search size={21} color="#64748B" />
+        <Search size={21} color={COLORS.textSecondary} />
 
         <TextInput
           value={search}
           onChangeText={setSearch}
           placeholder="Cari barang..."
-          placeholderTextColor="#94A3B8"
+          accessibilityLabel="Cari barang"
+          placeholderTextColor={COLORS.textMuted}
           style={styles.input}
           autoCorrect={false}
           returnKeyType="search"
@@ -153,8 +142,9 @@ export default function ExploreScreen() {
             onPress={() => setSearch("")}
             hitSlop={10}
             accessibilityLabel="Hapus pencarian"
+            accessibilityRole="button"
           >
-            <X size={19} color="#64748B" />
+            <X size={19} color={COLORS.textSecondary} />
           </Pressable>
         )}
       </View>
@@ -162,15 +152,16 @@ export default function ExploreScreen() {
       <View>
         <ScrollView
           horizontal
+          keyboardShouldPersistTaps="handled"
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.categories}
         >
           {CATEGORIES.map((item) => (
             <Pressable
               key={item}
+              accessibilityRole="button"
+              accessibilityState={{ selected: category === item }}
               onPress={() => {
-                setCategory(item);
-
                 router.setParams({
                   category: item,
                 });
@@ -194,6 +185,8 @@ export default function ExploreScreen() {
         <Text style={styles.sortLabel}>Urutkan:</Text>
 
         <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ selected: sortMode === "latest" }}
           onPress={() => handleSort("latest")}
           style={[
             styles.sortButton,
@@ -202,7 +195,7 @@ export default function ExploreScreen() {
         >
           <Clock
             size={15}
-            color={sortMode === "latest" ? PRIMARY : "#64748B"}
+            color={sortMode === "latest" ? PRIMARY : COLORS.textSecondary}
           />
 
           <Text
@@ -216,6 +209,8 @@ export default function ExploreScreen() {
         </Pressable>
 
         <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ selected: sortMode === "nearest" }}
           onPress={() => handleSort("nearest")}
           style={[
             styles.sortButton,
@@ -224,7 +219,7 @@ export default function ExploreScreen() {
         >
           <MapPin
             size={15}
-            color={sortMode === "nearest" ? PRIMARY : "#64748B"}
+            color={sortMode === "nearest" ? PRIMARY : COLORS.textSecondary}
           />
 
           <Text
@@ -248,7 +243,7 @@ export default function ExploreScreen() {
         <View style={styles.empty}>
           <PackageSearch size={48} color={PRIMARY} />
 
-          <Text style={styles.emptyTitle}>Katalog gagal dimuat</Text>
+          <Text accessibilityLiveRegion="polite" style={styles.emptyTitle}>Katalog gagal dimuat</Text>
 
           <Text style={styles.emptyDescription}>{error}</Text>
 
@@ -265,6 +260,9 @@ export default function ExploreScreen() {
       ) : (
         <FlatList
           data={filteredItems}
+          initialNumToRender={8}
+          maxToRenderPerBatch={8}
+          windowSize={7}
           keyExtractor={(item) => item.id}
           numColumns={2}
           refreshing={refreshing}
@@ -370,22 +368,22 @@ export default function ExploreScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F7F9F3",
+    backgroundColor: COLORS.background,
     paddingHorizontal: 20,
-    paddingTop: 20,
+    paddingTop: 16,
   },
 
   title: {
-    fontFamily: "PlusJakartaSans_800ExtraBold",
+    fontFamily: FONTS.extraBold,
     fontSize: 26,
-    color: "#192D24",
+    color: COLORS.textPrimary,
     marginBottom: 8,
   },
 
   subtitle: {
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 13,
-    color: "#64748B",
+    color: COLORS.textSecondary,
     lineHeight: 21,
   },
 
@@ -393,20 +391,20 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: "#DCE5DC",
+    borderColor: COLORS.cardBorder,
     borderRadius: 14,
     paddingHorizontal: 14,
     minHeight: 54,
-    marginVertical: 20,
+    marginVertical: 16,
   },
 
   input: {
     flex: 1,
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 14,
-    color: "#192D24",
+    color: COLORS.textPrimary,
   },
 
   categories: {
@@ -418,9 +416,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     paddingVertical: 10,
     borderRadius: 20,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: "#DCE5DC",
+    borderColor: COLORS.cardBorder,
   },
 
   activeChip: {
@@ -429,13 +427,13 @@ const styles = StyleSheet.create({
   },
 
   chipText: {
-    fontFamily: "PlusJakartaSans_600SemiBold",
+    fontFamily: FONTS.semiBold,
     fontSize: 12,
-    color: "#64748B",
+    color: COLORS.textSecondary,
   },
 
   activeChipText: {
-    color: "#FFFFFF",
+    color: COLORS.surface,
   },
 
   sortContainer: {
@@ -447,9 +445,9 @@ const styles = StyleSheet.create({
   },
 
   sortLabel: {
-    fontFamily: "PlusJakartaSans_500Medium",
+    fontFamily: FONTS.medium,
     fontSize: 12,
-    color: "#64748B",
+    color: COLORS.textSecondary,
     marginRight: 2,
   },
 
@@ -457,23 +455,23 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: "#DCE5DC",
+    borderColor: COLORS.cardBorder,
     borderRadius: 10,
     paddingHorizontal: 12,
-    paddingVertical: 9,
+    paddingVertical: 10,
   },
 
   activeSortButton: {
-    backgroundColor: "#E7F0E5",
+    backgroundColor: COLORS.primarySoft,
     borderColor: PRIMARY,
   },
 
   sortText: {
-    fontFamily: "PlusJakartaSans_600SemiBold",
-    fontSize: 11,
-    color: "#64748B",
+    fontFamily: FONTS.semiBold,
+    fontSize: 12,
+    color: COLORS.textSecondary,
   },
 
   activeSortText: {
@@ -487,10 +485,10 @@ const styles = StyleSheet.create({
   },
 
   locationNote: {
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 11,
     lineHeight: 17,
-    color: "#64748B",
+    color: COLORS.textSecondary,
   },
 
   resultHeader: {
@@ -503,14 +501,14 @@ const styles = StyleSheet.create({
   },
 
   resultCount: {
-    fontFamily: "PlusJakartaSans_500Medium",
+    fontFamily: FONTS.medium,
     fontSize: 12,
-    color: "#64748B",
+    color: COLORS.textSecondary,
   },
 
   nearbyLabel: {
-    fontFamily: "PlusJakartaSans_600SemiBold",
-    fontSize: 10,
+    fontFamily: FONTS.semiBold,
+    fontSize: 12,
     color: PRIMARY,
   },
 
@@ -546,16 +544,16 @@ const styles = StyleSheet.create({
   },
 
   emptyTitle: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: FONTS.bold,
     fontSize: 18,
-    color: "#192D24",
+    color: COLORS.textPrimary,
     textAlign: "center",
   },
 
   emptyDescription: {
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 13,
-    color: "#64748B",
+    color: COLORS.textSecondary,
     lineHeight: 21,
     textAlign: "center",
   },
@@ -568,8 +566,8 @@ const styles = StyleSheet.create({
   },
 
   buttonText: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: FONTS.bold,
     fontSize: 12,
-    color: "#FFFFFF",
+    color: COLORS.surface,
   },
 });

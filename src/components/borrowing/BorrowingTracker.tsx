@@ -1,12 +1,10 @@
+import { COLORS } from "../../constants/colors";
+import { RADIUS } from "../../constants/spacing";
+import { FONTS, FONT_SIZE } from "../../constants/typography";
 
 import { useEffect, useState } from "react";
 
-import {
-  AppState,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { AppState, StyleSheet, Text, View } from "react-native";
 
 import {
   AlertCircle,
@@ -25,10 +23,9 @@ import {
   isValidDateString,
 } from "../../utils/borrowing-date";
 
-const PRIMARY = "#167D57";
-const TEXT = "#192D24";
-const MUTED = "#64748B";
-const BORDER = "#DCE5DC";
+const TEXT = COLORS.textPrimary;
+const MUTED = COLORS.textSecondary;
+const BORDER = COLORS.cardBorder;
 
 type BorrowingTrackerProps = {
   borrowing: {
@@ -40,32 +37,21 @@ type BorrowingTrackerProps = {
   };
 };
 
-export default function BorrowingTracker({
-  borrowing,
-}: BorrowingTrackerProps) {
-  const [today, setToday] = useState(
-    getTodayWib,
-  );
+export default function BorrowingTracker({ borrowing }: BorrowingTrackerProps) {
+  const [today, setToday] = useState(getTodayWib);
 
   useEffect(() => {
     const refreshToday = () => {
       setToday(getTodayWib());
     };
 
-    const timer = setInterval(
-      refreshToday,
-      60000,
-    );
+    const timer = setInterval(refreshToday, 60000);
 
-    const subscription =
-      AppState.addEventListener(
-        "change",
-        (state) => {
-          if (state === "active") {
-            refreshToday();
-          }
-        },
-      );
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        refreshToday();
+      }
+    });
 
     return () => {
       clearInterval(timer);
@@ -73,21 +59,11 @@ export default function BorrowingTracker({
     };
   }, []);
 
-  const {
-    status,
-    start_date,
-    due_date,
-    return_requested_at,
-    completed_at,
-  } = borrowing;
+  const { status, start_date, due_date, return_requested_at, completed_at } =
+    borrowing;
 
   if (
-    ![
-      "approved",
-      "active",
-      "return_requested",
-      "completed",
-    ].includes(status)
+    !["approved", "active", "return_requested", "completed"].includes(status)
   ) {
     return null;
   }
@@ -100,24 +76,16 @@ export default function BorrowingTracker({
     return null;
   }
 
-  const remaining =
-    getRemainingBorrowingDays(
-      due_date,
-      today,
-    );
+  const remaining = getRemainingBorrowingDays(due_date, today);
 
-  const progress = getBorrowingProgress(
-    start_date,
-    due_date,
-    today,
-  );
+  const progress = getBorrowingProgress(start_date, due_date, today);
 
   let title = `${remaining} hari lagi`;
   let subtitle = "Peminjaman aktif";
   let description =
     "Jaga barang dengan baik dan kembalikan sesuai kesepakatan.";
 
-  let color = PRIMARY;
+  let color: string = COLORS.primary;
   let iconBackground = "#E7F0E5";
   let Icon = CalendarClock;
   let displayedProgress = progress;
@@ -125,14 +93,11 @@ export default function BorrowingTracker({
   if (status === "completed") {
     title = "Peminjaman selesai";
     subtitle = "Barang telah dikembalikan";
-    description =
-      "Pengembalian telah dikonfirmasi oleh pemilik barang.";
+    description = "Pengembalian telah dikonfirmasi oleh pemilik barang.";
 
     Icon = CheckCircle2;
     displayedProgress = 100;
-  } else if (
-    status === "return_requested"
-  ) {
+  } else if (status === "return_requested") {
     title = "Menunggu konfirmasi";
     subtitle = "Pengembalian diajukan";
     description =
@@ -160,13 +125,10 @@ export default function BorrowingTracker({
       Icon = AlertCircle;
     }
   } else if (remaining < 0) {
-    title = `Terlambat ${Math.abs(
-      remaining,
-    )} hari`;
+    title = `Terlambat ${Math.abs(remaining)} hari`;
 
     subtitle = "Peminjaman terlambat";
-    description =
-      "Segera hubungi pemilik dan kembalikan barang yang dipinjam.";
+    description = "Segera hubungi pemilik dan kembalikan barang yang dipinjam.";
 
     color = "#B91C1C";
     iconBackground = "#FEE2E2";
@@ -175,8 +137,7 @@ export default function BorrowingTracker({
   } else if (remaining === 0) {
     title = "Jatuh tempo hari ini";
     subtitle = "Batas pengembalian";
-    description =
-      "Hari ini merupakan batas waktu pengembalian barang.";
+    description = "Hari ini merupakan batas waktu pengembalian barang.";
 
     color = "#A66D13";
     iconBackground = "#FFF0D5";
@@ -184,8 +145,7 @@ export default function BorrowingTracker({
     displayedProgress = 100;
   }
 
-  const progressWidth =
-    `${displayedProgress}%` as `${number}%`;
+  const progressWidth = `${displayedProgress}%` as `${number}%`;
 
   return (
     <View style={styles.card}>
@@ -194,8 +154,7 @@ export default function BorrowingTracker({
           style={[
             styles.iconContainer,
             {
-              backgroundColor:
-                iconBackground,
+              backgroundColor: iconBackground,
             },
           ]}
         >
@@ -203,24 +162,13 @@ export default function BorrowingTracker({
         </View>
 
         <View style={styles.headerText}>
-          <Text style={styles.heading}>
-            Borrowing Tracker
-          </Text>
+          <Text style={styles.heading}>Borrowing Tracker</Text>
 
-          <Text style={styles.subtitle}>
-            {subtitle}
-          </Text>
+          <Text style={styles.subtitle}>{subtitle}</Text>
         </View>
       </View>
 
-      <Text
-        style={[
-          styles.trackerTitle,
-          { color },
-        ]}
-      >
-        {title}
-      </Text>
+      <Text style={[styles.trackerTitle, { color }]}>{title}</Text>
 
       <View style={styles.progressTrack}>
         <View
@@ -242,63 +190,43 @@ export default function BorrowingTracker({
 
       <View style={styles.dateRow}>
         <View style={styles.dateColumn}>
-          <Text style={styles.label}>
-            Mulai pinjam
-          </Text>
+          <Text style={styles.label}>Mulai pinjam</Text>
 
           <Text style={styles.dateValue}>
-            {formatBorrowingDate(
-              start_date,
-            )}
+            {formatBorrowingDate(start_date)}
           </Text>
         </View>
 
         <View style={styles.dateColumn}>
-          <Text style={styles.label}>
-            Jatuh tempo
-          </Text>
+          <Text style={styles.label}>Jatuh tempo</Text>
 
-          <Text style={styles.dateValue}>
-            {formatBorrowingDate(
-              due_date,
-            )}
-          </Text>
+          <Text style={styles.dateValue}>{formatBorrowingDate(due_date)}</Text>
         </View>
       </View>
 
       <View style={styles.divider} />
 
-      <Text style={styles.description}>
-        {description}
-      </Text>
+      <Text style={styles.description}>{description}</Text>
 
-      {status === "return_requested" &&
-        return_requested_at && (
-          <Text style={styles.timestamp}>
-            Diajukan:{" "}
-            {formatBorrowingTimestamp(
-              return_requested_at,
-            )}
-          </Text>
-        )}
+      {status === "return_requested" && return_requested_at && (
+        <Text style={styles.timestamp}>
+          Diajukan: {formatBorrowingTimestamp(return_requested_at)}
+        </Text>
+      )}
 
-      {status === "completed" &&
-        completed_at && (
-          <Text style={styles.timestamp}>
-            Selesai:{" "}
-            {formatBorrowingTimestamp(
-              completed_at,
-            )}
-          </Text>
-        )}
+      {status === "completed" && completed_at && (
+        <Text style={styles.timestamp}>
+          Selesai: {formatBorrowingTimestamp(completed_at)}
+        </Text>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 18,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.lg,
     borderWidth: 1,
     borderColor: BORDER,
     padding: 16,
@@ -314,7 +242,7 @@ const styles = StyleSheet.create({
   iconContainer: {
     width: 46,
     height: 46,
-    borderRadius: 14,
+    borderRadius: RADIUS.md,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -325,22 +253,19 @@ const styles = StyleSheet.create({
   },
 
   heading: {
-    fontFamily:
-      "PlusJakartaSans_700Bold",
-    fontSize: 15,
+    fontFamily: FONTS.bold,
+    fontSize: FONT_SIZE.button,
     color: TEXT,
   },
 
   subtitle: {
-    fontFamily:
-      "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 12,
     color: MUTED,
   },
 
   trackerTitle: {
-    fontFamily:
-      "PlusJakartaSans_800ExtraBold",
+    fontFamily: FONTS.extraBold,
     fontSize: 23,
     lineHeight: 32,
   },
@@ -358,8 +283,7 @@ const styles = StyleSheet.create({
   },
 
   progressCaption: {
-    fontFamily:
-      "PlusJakartaSans_500Medium",
+    fontFamily: FONTS.medium,
     fontSize: 11,
     color: MUTED,
     marginTop: -7,
@@ -376,15 +300,13 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    fontFamily:
-      "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 11,
     color: MUTED,
   },
 
   dateValue: {
-    fontFamily:
-      "PlusJakartaSans_700Bold",
+    fontFamily: FONTS.bold,
     fontSize: 12,
     color: TEXT,
   },
@@ -395,16 +317,14 @@ const styles = StyleSheet.create({
   },
 
   description: {
-    fontFamily:
-      "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 12,
     lineHeight: 20,
     color: MUTED,
   },
 
   timestamp: {
-    fontFamily:
-      "PlusJakartaSans_600SemiBold",
+    fontFamily: FONTS.semiBold,
     fontSize: 11,
     lineHeight: 18,
     color: TEXT,

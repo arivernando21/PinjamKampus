@@ -1,4 +1,3 @@
-
 export const FONTS = {
   regular: 'PlusJakartaSans_400Regular',
   medium: 'PlusJakartaSans_500Medium',
@@ -16,4 +15,12 @@ export const FONT_SIZE = {
   xxl: 24,
   heading: 28,
   display: 32,
+  micro: 9,
+  caption: 10,
+  badge: 11,
+  cardTitle: 13,
+  button: 15,
+  brand: 26,
 } as const;
+
+export const LINE_HEIGHT = { cardTitle: 19 } as const;

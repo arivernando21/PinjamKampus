@@ -1,4 +1,3 @@
-
 export const COLORS = {
   // Brand Colors
   primary: '#167D57',
@@ -29,6 +28,19 @@ export const COLORS = {
   warningLight: '#FEF3C7',
   errorLight: '#FEE2E2',
   infoLight: '#DBEAFE',
+
+  // Shared component and semantic colors
+  cardBorder: '#DCE5DC',
+  navigationBorder: '#E2E8E2',
+  primarySoft: '#E7F0E5',
+  dangerText: '#B91C1C',
+  warningText: '#92400E',
+  infoText: '#1D4ED8',
+  successText: '#166534',
+  neutralLight: '#F1F5F9',
+  neutralText: '#475569',
+  processingLight: '#EDE9FE',
+  processingText: '#6D28D9',
 
   // Other
   white: '#FFFFFF',

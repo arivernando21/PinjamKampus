@@ -1,3 +1,5 @@
+import { COLORS } from "../../constants/colors";
+import { FONTS } from "../../constants/typography";
 import { useMemo } from "react";
 
 import LocationCard from "../../components/items/LocationCard";
@@ -42,12 +44,12 @@ import ItemCard from "../../components/items/ItemCard";
 
 import { useItemCatalog } from "../../hooks/useItemCatalog";
 
-const PRIMARY = "#167D57";
-const BACKGROUND = "#F7F9F3";
-const ACCENT = "#DDF4A5";
-const TEXT = "#192D24";
-const MUTED = "#64748B";
-const BORDER = "#DCE5DC";
+const PRIMARY = COLORS.primary;
+const BACKGROUND = COLORS.background;
+const ACCENT = COLORS.secondary;
+const TEXT = COLORS.textPrimary;
+const MUTED = COLORS.textSecondary;
+const BORDER = COLORS.cardBorder;
 
 const CATEGORIES = [
   {
@@ -172,6 +174,8 @@ const distanceById = useMemo(() => {
 
           <Pressable
             style={styles.avatar}
+            accessibilityRole="button"
+            accessibilityLabel="Buka profil"
             onPress={() => router.push("/profile")}
           >
             <UserRound size={23} color={PRIMARY} />
@@ -182,7 +186,7 @@ const distanceById = useMemo(() => {
         <View style={styles.greeting}>
           <View style={styles.greetingRow}>
             <Text style={styles.greetingTitle}>
-              Halo, {firstName}! 👋
+              Halo, {firstName}!
             </Text>
 
             {isVerified && (
@@ -201,6 +205,8 @@ const distanceById = useMemo(() => {
         {/* Search */}
         <Pressable
           style={styles.searchBox}
+          accessibilityRole="button"
+          accessibilityLabel="Cari barang"
           onPress={() => router.push("/explore")}
         >
           <Search size={21} color={MUTED} />
@@ -212,7 +218,7 @@ const distanceById = useMemo(() => {
 
         {/* Hero Banner */}
         <LinearGradient
-          colors={["#167D57", "#0C6042"]}
+          colors={[COLORS.primary, COLORS.primaryDark]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.banner}
@@ -460,7 +466,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 28,
-    gap: 24,
+    gap: 20,
   },
 
   header: {
@@ -470,7 +476,7 @@ const styles = StyleSheet.create({
   },
 
   brand: {
-    fontFamily: "PlusJakartaSans_800ExtraBold",
+    fontFamily: FONTS.extraBold,
     fontSize: 23,
     color: PRIMARY,
     letterSpacing: -1,
@@ -488,7 +494,7 @@ const styles = StyleSheet.create({
   },
 
   locationText: {
-    fontFamily: "PlusJakartaSans_500Medium",
+    fontFamily: FONTS.medium,
     fontSize: 11,
     color: MUTED,
   },
@@ -514,14 +520,14 @@ const styles = StyleSheet.create({
 
   greetingTitle: {
     flexShrink: 1,
-    fontFamily: "PlusJakartaSans_800ExtraBold",
+    fontFamily: FONTS.extraBold,
     fontSize: 26,
     letterSpacing: -0.8,
     color: TEXT,
   },
 
   subtitle: {
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 13,
     color: MUTED,
   },
@@ -532,7 +538,7 @@ const styles = StyleSheet.create({
     gap: 10,
     minHeight: 54,
     paddingHorizontal: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: BORDER,
     borderRadius: 15,
@@ -540,7 +546,7 @@ const styles = StyleSheet.create({
 
   searchPlaceholder: {
     flex: 1,
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 12,
     color: MUTED,
   },
@@ -560,23 +566,23 @@ const styles = StyleSheet.create({
   },
 
   bannerLabel: {
-    fontFamily: "PlusJakartaSans_700Bold",
-    fontSize: 9,
+    fontFamily: FONTS.bold,
+    fontSize: 11,
     letterSpacing: 0.8,
     color: ACCENT,
   },
 
   bannerTitle: {
-    fontFamily: "PlusJakartaSans_800ExtraBold",
+    fontFamily: FONTS.extraBold,
     fontSize: 24,
     lineHeight: 32,
-    color: "#FFFFFF",
+    color: COLORS.surface,
   },
 
   bannerDescription: {
-    fontFamily: "PlusJakartaSans_400Regular",
-    fontSize: 11,
-    lineHeight: 18,
+    fontFamily: FONTS.regular,
+    fontSize: 13,
+    lineHeight: 20,
     color: "#E3F0E6",
   },
 
@@ -593,7 +599,7 @@ const styles = StyleSheet.create({
   },
 
   bannerButtonText: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: FONTS.bold,
     fontSize: 11,
     color: PRIMARY,
   },
@@ -610,8 +616,8 @@ const styles = StyleSheet.create({
   },
 
   sectionTitle: {
-    fontFamily: "PlusJakartaSans_700Bold",
-    fontSize: 17,
+    fontFamily: FONTS.bold,
+    fontSize: 19,
     color: TEXT,
   },
 
@@ -636,8 +642,8 @@ const styles = StyleSheet.create({
   },
 
   categoryText: {
-    fontFamily: "PlusJakartaSans_600SemiBold",
-    fontSize: 10,
+    fontFamily: FONTS.semiBold,
+    fontSize: 11,
     color: TEXT,
     textAlign: "center",
   },
@@ -655,14 +661,14 @@ const styles = StyleSheet.create({
   },
 
   seeAllText: {
-    fontFamily: "PlusJakartaSans_600SemiBold",
+    fontFamily: FONTS.semiBold,
     fontSize: 11,
     color: PRIMARY,
   },
 
   emptyCard: {
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: COLORS.surface,
     borderRadius: 18,
     borderWidth: 1,
     borderColor: BORDER,
@@ -674,19 +680,19 @@ const styles = StyleSheet.create({
     width: 68,
     height: 68,
     borderRadius: 22,
-    backgroundColor: "#E7F0E5",
+    backgroundColor: COLORS.primarySoft,
     alignItems: "center",
     justifyContent: "center",
   },
 
   emptyTitle: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: FONTS.bold,
     fontSize: 15,
     color: TEXT,
   },
 
   emptyDescription: {
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 12,
     lineHeight: 20,
     color: MUTED,
@@ -703,7 +709,7 @@ const styles = StyleSheet.create({
   },
 
   outlineButtonText: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: FONTS.bold,
     fontSize: 12,
     color: PRIMARY,
   },
@@ -714,7 +720,7 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 16,
     borderRadius: 16,
-    backgroundColor: "#E7F0E5",
+    backgroundColor: COLORS.primarySoft,
   },
 
   trustContent: {
@@ -723,20 +729,20 @@ const styles = StyleSheet.create({
   },
 
   trustTitle: {
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: FONTS.bold,
     fontSize: 13,
     color: PRIMARY,
   },
 
   trustDescription: {
-    fontFamily: "PlusJakartaSans_400Regular",
+    fontFamily: FONTS.regular,
     fontSize: 11,
     lineHeight: 18,
     color: PRIMARY,
   },
 
   footer: {
-    fontFamily: "PlusJakartaSans_500Medium",
+    fontFamily: FONTS.medium,
     fontSize: 11,
     color: MUTED,
     textAlign: "center",

@@ -23,7 +23,7 @@ export function useItemCatalog() {
 
   const userId = user?.id;
 
-  const [items, setItems] = useState<CatalogItem[]>([]);
+  const [catalogState, setCatalogState] = useState<{ userId: string | undefined; items: CatalogItem[] }>({ userId: undefined, items: [] });
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +35,7 @@ export function useItemCatalog() {
       const currentRequest = ++requestId.current;
 
       if (!userId || !isVerified) {
-        setItems([]);
+        setCatalogState({ userId, items: [] });
         setError(null);
         setLoading(false);
         setRefreshing(false);
@@ -46,7 +46,7 @@ export function useItemCatalog() {
         setRefreshing(true);
       } else {
         setLoading(true);
-        setItems([]);
+        setCatalogState({ userId, items: [] });
       }
 
       setError(null);
@@ -76,7 +76,7 @@ export function useItemCatalog() {
         );
 
         if (currentRequest === requestId.current) {
-          setItems(catalog);
+          setCatalogState({ userId, items: catalog });
         }
       } catch (err) {
         if (currentRequest === requestId.current) {
@@ -111,7 +111,7 @@ export function useItemCatalog() {
   }, [loadItems]);
 
   return {
-    items: userId && isVerified ? items : [],
+    items: userId && isVerified && catalogState.userId === userId ? catalogState.items : [],
     loading,
     refreshing,
     error,

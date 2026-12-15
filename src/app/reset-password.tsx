@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import {
     ActivityIndicator,
@@ -14,7 +14,6 @@ import {
 } from "react-native";
 
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import {

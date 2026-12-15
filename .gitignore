@@ -46,3 +46,10 @@ example
 .env
 .env.*
 !.env.example
+
+# Android signing credentials
+*.jks
+*.keystore
+*.p12
+*.key
+credentials.json
